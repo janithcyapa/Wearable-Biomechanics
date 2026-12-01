@@ -1,18 +1,9 @@
-# Python & packaging
+# Python & Notebooks
 __pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
-dist/
-build/
+.ipynb_checkpoints/
 .venv/
 venv/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Notebooks
-.ipynb_checkpoints/
 
 # OS & Secrets
 .DS_Store
@@ -25,14 +16,6 @@ venv/
 # Heavy literature PDFs (keep markdown notes synced)
 literature/papers/*
 !literature/papers/.gitkeep
-
-# Generated outputs & model artifacts (keep directory stubs)
-outputs/figures/*
-!outputs/figures/.gitkeep
-outputs/tables/*
-!outputs/tables/.gitkeep
-outputs/artifacts/*
-!outputs/artifacts/.gitkeep
 
 # Large binary / data / media / model files
 *.h5
@@ -50,7 +33,7 @@ outputs/artifacts/*
 *.mov
 *.mkv
 
-# Local workspace symlinks / leftovers from other branches
+# Untracked local workspace items from other branches
 /Research
 Videos Fixed/
 Videos Need Fixing/
