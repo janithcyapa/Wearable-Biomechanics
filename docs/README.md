@@ -13,8 +13,10 @@ flowchart LR
 ```
 
 ## Active Focus & Open Questions
-- [ ] Link or populate local `dataset/` directory
-- [ ] Run initial exploratory data checks (distributions, signal quality, phase structure, anomalies)
+- [x] Link or populate local `dataset/` directory (`54` sets, `19` participants, `26` IMU nodes @ 100 Hz)
+- [x] Run initial spectral EDA (`sandbox/01_svd_pca_eda.ipynb`: SVD, eigendecomposition, PCA, SSA)
+- [ ] Decide missing-sensor handling strategy (`15/54` sets have 1–4 fully offline IMU nodes)
+- [ ] Test orientation-invariant / within-subject normalization (raw lift PCs are 46–85% participant identity)
 - [ ] Populate initial literature review tracker in `literature/README.md`
 - [ ] Define primary research questions, hypotheses, and modeling targets in `docs/design/`
 
