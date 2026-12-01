@@ -15,6 +15,7 @@
 │   ├── README.md       # Paper tracker & synthesis table
 │   ├── notes/          # Per-paper structured notes (.md)
 │   └── papers/         # Local PDFs (gitignored)
+├── sandbox/            # Scratchpad for freeform EDA & quick experiments
 └── dataset/            # Local dataset files or symlink (gitignored, never synced)
 ```
 

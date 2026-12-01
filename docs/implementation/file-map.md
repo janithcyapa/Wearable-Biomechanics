@@ -7,4 +7,5 @@
 | `literature/README.md` | Literature review tracker & synthesis table | — | — |
 | `literature/notes/` | Per-paper structured markdown notes (synced) | — | — |
 | `literature/papers/` | Local paper PDFs (**gitignored**) | — | — |
+| `sandbox/` | Scratchpad for freeform EDA & quick experiments | — | — |
 | `dataset/` | Local dataset files or symlink (**gitignored**, never synced) | — | — |

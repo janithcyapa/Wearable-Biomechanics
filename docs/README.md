@@ -7,7 +7,7 @@
 ## System Map
 ```mermaid
 flowchart LR
-    D["Local Dataset (dataset/ — gitignored)"] --> E["Initial EDA & Prototyping"]
+    D["Local Dataset (dataset/ — gitignored)"] --> E["Initial EDA & Prototyping (sandbox/)"]
     L["Literature Review (literature/)"] --> E
     E --> Docs["Living Docs (docs/design & docs/implementation)"]
 ```
