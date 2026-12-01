@@ -1,36 +1,38 @@
-# Wearable Biomechanics
+# Wearable Biomechanics — Analysis (`analysis` branch)
 
-> Project by: Multidisciplinary AI Research Centre (MARC), University of Peradeniya
+> Biomechanical & ML analysis workspace for the Clean & Jerk wearable IMU + 3D pose dataset.
+> Project by: Multidisciplinary AI Research Centre (MARC), University of Peradeniya.
 
-## Overview
+## Workspace Layout
 
-This project implements an integrated wearable biomechanics system that combines multi-node IMU sensor arrays, video-based 3D pose estimation, and physics-informed machine learning to monitor musculoskeletal health, quantify internal joint stresses, and support injury prediction and rehabilitation.
-
----
-
-## Repository Branches
-
-This repository is organized into dedicated branches by purpose:
-
-| Branch | Purpose |
-| --- | --- |
-| `main` | Clean entry point containing only this `README.md` with project overview and branch navigation. |
-| `cleannjerk_dataset` | Active clean workspace for the Clean & Jerk dataset pipeline (dataset management, IMU cleanup, temporal synchronization, 3D pose estimation, dataset summary/auditing, and video annotation). |
-| `old-work` | Archive of the earlier repository state, including legacy experiments (`Device_Performances/`, `Entropy_Analysis/`, `Other/`) and prior workspace files. |
-| `web` | Web-related resources and frontend/interface work. |
-
----
-
-## Getting Started
-
-Switch to the active dataset branch to work on the Clean & Jerk pipeline:
-
-```bash
-git checkout cleannjerk_dataset
+```text
+.
+├── docs/               # Living engineering docs (architecture, math, implementation)
+│   ├── README.md       # System map, current status, active focus, doc index
+│   ├── design/         # Math, biomechanics models, signal processing, ML design
+│   └── implementation/ # File map, module implementation notes, verification
+├── literature/         # Literature review (synced notes & tracker; PDFs gitignored)
+│   ├── README.md       # Paper tracker & synthesis table
+│   ├── notes/          # Per-paper structured notes (.md)
+│   └── papers/         # Local PDFs (gitignored)
+├── dataset/            # Local dataset files or symlink (gitignored, never synced)
+├── sandbox/            # Scratchpad for freeform EDA & quick experiments
+├── notebooks/          # Curated, numbered analysis notebooks (promoted from sandbox/)
+├── src/analysis/       # Reusable Python modules (loaders, features, models, viz)
+├── scripts/            # Standalone CLI / batch experiment scripts
+├── tests/              # Unit & sanity tests for src/analysis
+└── outputs/            # Generated figures, tables, checkpoints (gitignored)
 ```
 
-To browse archived experiments and earlier code:
+## Quickstart
 
-```bash
-git checkout old-work
-```
+1. **Attach local dataset** (either copy/mount files into `dataset/` or symlink it — never tracked by git):
+   ```bash
+   # Example: symlink an existing dataset directory
+   rm -rf dataset && ln -s /path/to/your/dataset dataset
+   ```
+2. **Install editable package** (optional, once `src/analysis` grows):
+   ```bash
+   pip install -e ".[dev]"
+   ```
+3. **Start exploring:** Drop rough exploratory notebooks in `sandbox/`, track findings and system design in `docs/`, and promote clean reusable code to `src/analysis/` + `notebooks/`.

@@ -1,0 +1,56 @@
+# Python & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS & Secrets
+.DS_Store
+.env
+
+# Non-synced local dataset (files or symlink)
+/dataset
+/dataset/
+
+# Heavy literature PDFs (keep markdown notes synced)
+literature/papers/*
+!literature/papers/.gitkeep
+
+# Generated outputs & model artifacts (keep directory stubs)
+outputs/figures/*
+!outputs/figures/.gitkeep
+outputs/tables/*
+!outputs/tables/.gitkeep
+outputs/artifacts/*
+!outputs/artifacts/.gitkeep
+
+# Large binary / data / media / model files
+*.h5
+*.hdf5
+*.parquet
+*.feather
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Local workspace symlinks / leftovers from other branches
+/Research
+Videos Fixed/
+Videos Need Fixing/
