@@ -32,8 +32,3 @@ literature/papers/*
 *.avi
 *.mov
 *.mkv
-
-# Untracked local workspace items from other branches
-/Research
-Videos Fixed/
-Videos Need Fixing/
