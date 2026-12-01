@@ -771,40 +771,39 @@ def plot_annotation_agreement_figure(
                 hovertemplate="SD: %{x:.1f} ms<br>Proportion: %{y:.3f}<extra></extra>",
             )
         )
-        for val, lbl, dash, color, y_pos in [
-            (med, f"Median: {med:.1f} ms", "solid", "#E08B63", 0.95),
-            (q3, f"75th (Q3): {q3:.1f} ms", "longdash", "#52B79A", 0.83),
-            (p95, f"95th pct: {p95:.1f} ms", "dash", "#374151", 0.71),
-            (p99, f"99th pct: {p99:.1f} ms", "dot", "#E74C3C", 0.59),
+        for val, lbl, dash, color, y_pos, anchor, shift in [
+            (med, f"Median: {med:.1f} ms", "solid", "#E08B63", 0.94, "left", 6),
+            (q3, f"75th (Q3): {q3:.1f} ms", "longdash", "#52B79A", 0.82, "left", 6),
+            (p95, f"95th pct: {p95:.1f} ms", "dash", "#374151", 0.70, "right", -6),
+            (p99, f"99th pct: {p99:.1f} ms", "dot", "#E74C3C", 0.58, "right", -6),
         ]:
-            fig.add_vline(x=val, line_width=2, line_dash=dash, line_color=color)
+            fig.add_vline(x=val, line_width=2.2, line_dash=dash, line_color=color)
             fig.add_annotation(
                 x=val,
                 y=y_pos,
                 yref="paper",
                 text=f"<b>{lbl}</b>",
                 showarrow=False,
-                xanchor="left",
-                xshift=6,
-                font=dict(size=10, color=color),
-                bgcolor="rgba(255,255,255,0.85)",
+                xanchor=anchor,
+                xshift=shift,
+                font=dict(size=13, color=color),
+                bgcolor="rgba(255,255,255,0.88)",
             )
 
     fig.update_layout(
-        title=dict(
-            text="<b>Pooled Inter-Annotator SD Distribution (Normalized to Total = 1)</b>",
-            x=0.5, y=0.96, font=dict(size=14),
-        ),
-        xaxis_title="Inter-Annotator SD (ms)",
-        yaxis_title="Proportion of Marker Instances",
+        xaxis_title=dict(text="Inter-Annotator SD (ms)", font=dict(size=15)),
+        yaxis_title=dict(text="Proportion of Marker Instances", font=dict(size=15)),
         template="plotly_white",
         paper_bgcolor="white",
         plot_bgcolor="white",
-        font=_FONT,
-        height=440,
-        margin=dict(l=65, r=25, t=65, b=55),
+        font=dict(family=_FONT["family"], size=13, color=_FONT["color"]),
+        width=640,
+        height=480,
+        margin=dict(l=76, r=20, t=20, b=64),
     )
     _pub_axes(fig)
+    fig.update_xaxes(tickfont=dict(size=13))
+    fig.update_yaxes(tickfont=dict(size=13))
     return fig
 
 
