@@ -1,0 +1,18 @@
+[
+  {
+    "video": "set_0054_front.mp4",
+    "frames": 1517,
+    "frames_with_blur": 1517,
+    "frames_multi_person": 1213,
+    "frames_gap_filled": 990,
+    "elapsed_s": 293.3
+  },
+  {
+    "video": "set_0054_side.mp4",
+    "frames": 1516,
+    "frames_with_blur": 1516,
+    "frames_multi_person": 1190,
+    "frames_gap_filled": 979,
+    "elapsed_s": 293.6
+  }
+]
