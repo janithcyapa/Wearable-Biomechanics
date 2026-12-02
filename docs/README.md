@@ -22,7 +22,7 @@ flowchart LR
 
 ## Documentation Index
 - **Design (`docs/design/`):**
-  - *(To be added as research questions, signal processing, and modeling methods solidify)*
+  - [Dataset Audit & Best Data Points](./design/dataset-audit.md) — Cohort breakdown, 54-set sensor/annotation audit, Platinum sets & subjects
 - **Implementation (`docs/implementation/`):**
   - [File Map](./implementation/file-map.md) — Repo files & responsibilities
 - **Literature (`literature/`):**
