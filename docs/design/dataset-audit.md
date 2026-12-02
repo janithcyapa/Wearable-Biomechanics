@@ -1,11 +1,11 @@
 # Dataset Audit & Final 3-Tier Stratification (All 54 Sets)
 
-> Machine-readable lookup: [`dataset_tiers.csv`](./dataset_tiers.csv) (`19 + 18 + 17 = 54` sets, `246` lifts).
+> Machine-readable lookup: [`dataset_tiers.csv`](./dataset_tiers.csv) (`20 + 17 + 17 = 54` sets, `246` lifts).
 
 ```mermaid
 flowchart LR
-    All["54 Sets (246 Lifts, 19 Lifters)"] --> T1["Tier 1: Golden Core (19 sets, 81 lifts, 6 lifters)"]
-    All --> T2["Tier 2: Complete Extended Test (18 sets, 86 lifts, 10 unseen lifters)"]
+    All["54 Sets (246 Lifts, 19 Lifters)"] --> T1["Tier 1: Golden Core (20 sets, 86 lifts, 7 lifters)"]
+    All --> T2["Tier 2: Complete Extended Test (17 sets, 81 lifts, 10 lifters)"]
     All --> T3["Tier 3: Missing / Flatlined Data (17 sets, 79 lifts)"]
 ```
 
@@ -13,8 +13,8 @@ flowchart LR
 
 | Tier | Count | Criteria | What Special Information It Holds / Role |
 | :--- | :--- | :--- | :--- |
-| **Tier 1 (Golden)** | `19` sets · `81` lifts · `6` lifters (`4 M, 2 F`) | `26/26` live sensors, `0` NaNs/flatlines, exact `12/12` markers, user-verified top lifting technique | **Fundamental biomechanics & modeling:** Every lifter has **multi-load data (`20/30/40 kg`, `15–80% PB`)**, covers both sexes & `0.67–9.0 yr` competitive experience (Provincial → National → International/Jr Record), `10/19` video-backed. |
-| **Tier 2 (Extended Test)** | `18` sets · `86` lifts · `10` lifters (`9 M, 1 F`) | `26/26` live sensors (`0` NaNs/flatlines), **zero subject overlap** with Tier 1 | **Out-of-sample algorithm testing:** True unseen-subject benchmark spanning novices (`0–0.04 yr`), recreational (`0.25–1.0 yr`), an unseen female (`Achalani`), and an unseen 3-load video lifter (`Mahasen`, `40–80% PB`). |
+| **Tier 1 (Golden)** | `20` sets · `86` lifts · `7` lifters (`4 M, 3 F`) | `26/26` live sensors, `0` NaNs/flatlines, exact `12/12` markers, top competitive technique | **Fundamental biomechanics & modeling:** Balanced `4 M + 3 F`, spans `0.67–9.0 yr` (Provincial → National → Int'l/Jr Record), multi-load (`20/30/40 kg`, `15–73% PB`), includes dataset's tightest SD (`set_0004`: `44.1 ms`). |
+| **Tier 2 (Extended Test)** | `17` sets · `81` lifts · `10` lifters (`9 M, 1 F`) | `26/26` live sensors (`0` NaNs/flatlines), held out from Tier 1 | **Out-of-sample algorithm testing:** Generalization benchmark across novices (`0–0.04 yr`), recreational (`0.25–1.0 yr`), unseen 3-load video lifter (`Mahasen`, `40–80% PB`), and `set_0005` repeat of `Achalani`. |
 | **Tier 3 (Missing Data)** | `17` sets · `79` lifts · `9` lifters | `< 26` live sensors (all-NaN missing nodes, partial NaNs, or zero-variance flatlines) | **Robustness & imputation testing:** Tests missing-sensor recovery and sensor-subset models (includes good-form lifters `Thisaree` & `Chamalki` with `23–24/26` live upper-body/spine/contralateral nodes). |
 
 ---
@@ -26,7 +26,7 @@ flowchart LR
 | `set_0001` | T3 | `P0001` | Enuka Mendis | M | `0.00` | `20 kg` (22%) | `5` | No | `23/26` | `72.6 ms` | Missing: RAD,RAP,RKD; Lifts mismatch (5 vs 4 marked) |
 | `set_0002` | T3 | `P0001` | Enuka Mendis | M | `0.00` | `20 kg` (22%) | `5` | No | `22/26` | `98.3 ms` | Missing: LED,RAD,RAP,RKD |
 | `set_0003` | T2 | `P0002` | Thevindu Samarasekera | M | `0.25` | `20 kg` (36%) | `5` | No | `26/26` | `84.2 ms` | 26/26 clean; Lifts mismatch (5 vs 6 marked) |
-| `set_0004` | T2 | `P0003` | Achalani Royal | F | `1.50` | `20 kg` (36%) | `5` | No | `26/26` | `44.1 ms` | 26/26 clean; Unseen female (20 kg only, lowest SD 44.1 ms) |
+| `set_0004` | **T1** | `P0003` | Achalani Royal | F | `1.50` | `20 kg` (36%) | `5` | No | `26/26` | `44.1 ms` | Golden core: 26/26 clean, 3rd competitive female (Provincial 4th), lowest annotator SD in dataset (44.1 ms) |
 | `set_0005` | T2 | `P0003` | Achalani Royal | F | `1.50` | `20 kg` (36%) | `5` | No | `26/26` | `86.4 ms` | 26/26 clean; Unseen female (20 kg only, lowest SD 44.1 ms) |
 | `set_0006` | T2 | `P0004` | Pandula Thennakoon | M | `0.00` | `20 kg` (—) | `5` | No | `26/26` | `84.9 ms` | 26/26 clean; Novice (20 kg only) — unseen skill generalization |
 | `set_0007` | T2 | `P0004` | Pandula Thennakoon | M | `0.00` | `20 kg` (—) | `5` | No | `26/26` | `133.9 ms` | 26/26 clean; Novice (20 kg only) — unseen skill generalization |

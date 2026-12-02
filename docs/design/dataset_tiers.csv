@@ -2,7 +2,7 @@ set_id,tier,participant_id,name,sex,experience_years,load_kg,rel_load_pct,lifts,
 set_0001,3,P0001,Enuka Mendis,M,0.0,20.0,22.2,5,False,23,72.6,"Missing: RAD,RAP,RKD; Lifts mismatch (5 vs 4 marked)"
 set_0002,3,P0001,Enuka Mendis,M,0.0,20.0,22.2,5,False,22,98.3,"Missing: LED,RAD,RAP,RKD"
 set_0003,2,P0002,Thevindu Samarasekera,M,0.25,20.0,36.4,5,False,26,84.2,26/26 clean; Lifts mismatch (5 vs 6 marked)
-set_0004,2,P0003,Achalani Royal,F,1.5,20.0,36.4,5,False,26,44.1,"26/26 clean; Unseen female (20 kg only, lowest SD 44.1 ms)"
+set_0004,1,P0003,Achalani Royal,F,1.5,20.0,36.4,5,False,26,44.1,"Golden core: 26/26 clean, 3rd competitive female (Provincial 4th), lowest annotator SD in dataset (44.1 ms)"
 set_0005,2,P0003,Achalani Royal,F,1.5,20.0,36.4,5,False,26,86.4,"26/26 clean; Unseen female (20 kg only, lowest SD 44.1 ms)"
 set_0006,2,P0004,Pandula Thennakoon,M,0.0,20.0,,5,False,26,84.9,26/26 clean; Novice (20 kg only) — unseen skill generalization
 set_0007,2,P0004,Pandula Thennakoon,M,0.0,20.0,,5,False,26,133.9,26/26 clean; Novice (20 kg only) — unseen skill generalization
