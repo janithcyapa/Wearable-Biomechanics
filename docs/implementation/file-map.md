@@ -15,5 +15,7 @@
 | `wearlab/biomech/lifts.py` | Clean & Jerk lift slicing, phase segmentation, time resampling | `extract_lifts()`, `extract_phase_segments()`, `resample_segment()` | [wearlab.md](./wearlab.md) |
 | `wearlab/signals/spectral.py` | Exact PCA, effective rank, subspace similarity, Hankel SSA | `pca_cov()`, `effective_rank()`, `subspace_similarity()`, `ssa_decompose()` | [wearlab.md](./wearlab.md) |
 | `sandbox/` | Scratchpad for freeform EDA & quick experiments | — | — |
+| `sandbox/RULES.md` | Sandbox workflow rules (Python scripts, CLI output, pastel Plotly in browser) | — | — |
+| `sandbox/01_phase_start_aligned_eda.py` | Tier 1 start-aligned unwarped phase envelopes (`|a|/g` & `|ω|`, pastel Plotly HTML) | 20 Tier 1 sets (`86` lifts) | [dataset-audit.md](../design/dataset-audit.md) |
 | `sandbox/01_svd_pca_eda.ipynb` | Initial 5-part spectral EDA (PCA synergies, phase eigendecomp, lift SVD, L/R symmetry & residuals, SSA) | All 54 sets (`246` lifts) | — |
 | `dataset/` | Local dataset files or symlink (**gitignored**, never synced) | — | — |
