@@ -17,5 +17,6 @@
 | `sandbox/` | Scratchpad for freeform EDA & quick experiments | — | — |
 | `sandbox/RULES.md` | Sandbox workflow rules (Python scripts, CLI output, pastel Plotly in browser) | — | — |
 | `sandbox/01_phase_start_aligned_eda.py` | Tier 1 start-aligned unwarped phase envelopes (`|a|/g` & `|ω|`, pastel Plotly HTML) | 20 Tier 1 sets (`86` lifts) | [dataset-audit.md](../design/dataset-audit.md) |
+| `sandbox/02_export_h5_to_orbix_csv.py` | Export H5 set / lift range / phase(s) to OrbiX 157-col CSV with fixed/adaptive SD padding & `.meta.json` | CLI (`--set`, `--lifts`, `--phases`, `--pad-mode`) | [dataset-audit.md](../design/dataset-audit.md) |
 | `sandbox/01_svd_pca_eda.ipynb` | Initial 5-part spectral EDA (PCA synergies, phase eigendecomp, lift SVD, L/R symmetry & residuals, SSA) | All 54 sets (`246` lifts) | — |
 | `dataset/` | Local dataset files or symlink (**gitignored**, never synced) | — | — |

@@ -4,9 +4,10 @@ __pycache__/
 *.egg-info/
 build/
 dist/
-# Notebooks & Sandbox HTML outputs
+# Notebooks & Sandbox outputs
 .ipynb_checkpoints/
 sandbox/*.html
+sandbox/exports/
 .venv/
 venv/
 
