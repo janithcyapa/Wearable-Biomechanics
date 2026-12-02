@@ -16,10 +16,13 @@
 │   ├── notes/          # Per-paper structured notes (.md)
 │   └── papers/         # Local PDFs (gitignored)
 ├── wearlab/            # Reusable wearable multi-sensor Python library (`pip install -e .`)
-│   ├── io/             # Tier-aware HDF5 & CSV dataset loaders + sensor health audit
+│   ├── data/           # Raw H5 loaders, OrbiX 157-col CSV exporter, clean 7-file RSS bundles
+│   ├── external/rss/   # Headless REST API client for the RSS Biomechanics backend
+│   ├── visualize/      # Interactive pastel Plotly HTML plotters
 │   ├── imu/            # Orientation-invariant magnitudes, scaling, NaN interpolation
 │   ├── biomech/        # Lift extraction, canonical phase slicing, time normalization
 │   └── signals/        # Exact PCA, effective rank, subspace angles, Hankel SSA
+├── scripts/            # Production CLI pipelines (e.g., `run_rss.py`)
 ├── sandbox/            # Scratchpad for freeform EDA & quick experiments
 └── dataset/            # Local dataset files or symlink (gitignored, never synced)
 ```

@@ -12,6 +12,11 @@
 | `literature/papers/` | Local paper PDFs (**gitignored**) | — | — |
 | `pyproject.toml` | Editable package config for `wearlab` (`pip install -e .`) | `wearlab` | [wearlab.md](./wearlab.md) |
 | `wearlab/io/dataset.py` | Tier-aware HDF5/CSV loaders & sensor health audit | `load_metadata()`, `list_sets()`, `load_set()`, `sensor_health()` | [dataset-audit.md](../design/dataset-audit.md) |
+| `wearlab/data/orbix.py` | OrbiX 157-col CSV exporter, lift/phase parsers & marker boundary padding | `build_orbix_column_map()`, `export_slice_to_orbix_csv()`, `compute_pad_samples()` | [wearlab.md](./wearlab.md) |
+| `wearlab/data/bundle.py` | Build & reload minimal 7-file CSV+JSON clean RSS bundles | `CleanBundle`, `build_clean_bundle()`, `load_clean_bundle()`, `list_bundles()` | [wearlab.md](./wearlab.md) |
+| `wearlab/external/rss/client.py` | Headless REST API client for RSS backend (`upload_and_queue`, `poll_run`, `download_export_zip`) | `RSSClient`, `DEFAULT_RSS_CONFIG` | [rss-backend-api.md](../design/rss-backend-api.md) |
+| `wearlab/visualize/rss_plots.py` | Interactive pastel Left vs. Right Joint & Segment Mode HTML plotter with phase markers | `plot_bundle_timeseries()` | [wearlab.md](./wearlab.md) |
+| `scripts/run_rss.py` | Interactive lift-by-lift RSS pipeline → `dataset/rss/<set_id>_L<n>/` + `plot.html` | `python3 scripts/run_rss.py` | [rss-backend-api.md](../design/rss-backend-api.md) |
 | `wearlab/imu/kinematics.py` | General IMU magnitudes, demeaning, z-scoring, NaN interp | `vector_magnitude()`, `demean_channels()`, `zscore_channels()` | [wearlab.md](./wearlab.md) |
 | `wearlab/biomech/lifts.py` | Clean & Jerk lift slicing, phase segmentation, time resampling | `extract_lifts()`, `extract_phase_segments()`, `resample_segment()` | [wearlab.md](./wearlab.md) |
 | `wearlab/signals/spectral.py` | Exact PCA, effective rank, subspace similarity, Hankel SSA | `pca_cov()`, `effective_rank()`, `subspace_similarity()`, `ssa_decompose()` | [wearlab.md](./wearlab.md) |

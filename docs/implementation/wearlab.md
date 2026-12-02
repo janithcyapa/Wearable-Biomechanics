@@ -1,30 +1,31 @@
 # `wearlab` — Implementation Summary
 
-- **Design Ref:** [dataset-audit.md](../design/dataset-audit.md)
-- **Status:** `Implemented & Verified` (`v0.1.0`, editable install)
+- **Design Ref:** [dataset-audit.md](../design/dataset-audit.md), [rss-backend-api.md](../design/rss-backend-api.md)
+- **Status:** `Implemented & Verified` (`v0.2.0`, editable install)
 
 ## Package Architecture
 ```mermaid
 flowchart TD
-    WL["wearlab"] --> IO["io/dataset.py — HDF5, CSV, tier filtering, health audit"]
-    WL --> IMU["imu/kinematics.py — magnitudes, scaling, NaN interp"]
-    WL --> BIO["biomech/lifts.py — lift & phase slicing, resampling"]
-    WL --> SIG["signals/spectral.py — PCA, r_eff, subspace angles, SSA"]
+    WL["wearlab (v0.2.0)"] --> DATA["data/ — H5 loaders, OrbiX CSV export, 7-file CleanBundle"]
+    WL --> EXT["external/rss/ — RSSClient (upload, poll, ZIP export)"]
+    WL --> VIZ["visualize/ — Pastel Left vs. Right HTML time-series plotter"]
+    WL --> IMU["imu/ — magnitudes, scaling, NaN interp"]
+    WL --> BIO["biomech/ — lift & phase slicing, resampling"]
+    WL --> SIG["signals/ — PCA, r_eff, subspace angles, SSA"]
 ```
 
 ## Actual Data Flow
-`dataset/*.csv + sets/*.h5 → wearlab.io.list_sets(tier=1) → load_set() → imu / biomech → signals`
+`dataset/sets/*.h5 → wearlab.data (OrbiX CSV + buffer) → wearlab.external.rss.RSSClient → dataset/rss/<set_id>_L<n>/ (7-file CleanBundle) → wearlab.visualize.plot_bundle_timeseries()`
 
 ## How It Is Implemented (Methods & Patterns)
-- **Umbrella design:** Domain-agnostic core (`io`, `imu`, `signals`) with `biomech` as a modular subpackage so future wearable domains (rehab, activity recognition, physiology) slot in cleanly alongside `biomech`.
-- **Immutable raw I/O:** `load_set()` opens `dataset/sets/*.h5` read-only and returns a `SetRecording` dataclass (`accel` `(T, S, 3)`, `gyro` `(T, S, 3)`); relative path auto-resolves both from repo root (`dataset/`) and `sandbox/` (`../dataset/`).
-- **Zero-`sklearn` spectral core:** `pca_cov()`, `subspace_similarity()`, and `ssa_decompose()` use exact `scipy.linalg.eigh` / `svd`.
+- **Unified `wearlab.data`:** Combines raw H5 loading (`load_set`, `list_sets`), OrbiX 157-column CSV export (`export_slice_to_orbix_csv`), and 7-file clean RSS bundle creation/reloading (`build_clean_bundle`, `load_clean_bundle`, `list_bundles`).
+- **Modular `wearlab.external.rss`:** Encapsulates chunked 1 MB uploads, polling, and ZIP export inside `RSSClient` with `DEFAULT_RSS_CONFIG` matching production UI defaults.
+- **Interactive `wearlab.visualize`:** Generates self-contained pastel Plotly Left vs. Right HTML reports (`plot_bundle_timeseries`) directly from any `CleanBundle`.
+- **CLI Orchestrator (`scripts/run_rss.py`):** Prompts for `Set ID` and `Lift(s)` (blank = all lifts), processes lift-by-lift with front/back buffer, stores clean 7-file bundles + `plot.html` under `dataset/rss/<set_id>_L<lift_id>/`, and cleans up temporary CSV/ZIPs automatically.
 
 ## Verification & Results
 | Test / Scenario | Target | Measured Result | Status |
 | :--- | :--- | :--- | :--- |
-| Editable install (`pip install -e . --no-build-isolation --no-deps`) | Importable from `sandbox/` | `wearlab 0.1.0` imported cleanly | `Pass` |
-| `wl.io.list_sets(tier=1)` | `20` sets, `7` lifters | `20` sets, `7` lifters | `Pass` |
-| `wl.io.sensor_health(load_set('set_0004'))` | `26/26` `ok` | `26/26` `ok` | `Pass` |
-| `wl.biomech.extract_lifts(..., n_points=100, modality='accel_mag')` | `5` lifts, shape `(100, 26)` | `5` lifts, `(100, 26)` | `Pass` |
-| `wl.signals.pca_cov(rec.flat_accel())` | Finite eigenspectrum | `r_eff = 13.17`, top-5 var = `49.1%` | `Pass` |
+| `wl.data.load_clean_bundle(...)` | Reload 7-file bundle | `set_0016`, `508` samples loaded cleanly | `Pass` |
+| `wl.visualize.plot_bundle_timeseries(...)` | Generate pastel HTML | `421.0 KB` HTML generated cleanly | `Pass` |
+| `scripts/run_rss.py --dry-run` (`set_0016`, blank Enter) | Prompt & slice all 5 lifts with ±500 ms buffer | Sliced `L1..L5` (`1733–2617` rows each) targeting `dataset/rss/set_0016_L1..L5/` | `Pass` |

@@ -48,15 +48,15 @@ sequenceDiagram
 
 ## 2. Sessions & Chunked CSV Upload
 
-| Method | Endpoint | Content-Type | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/sessions` | — | List all sessions |
-| `GET` | `/sessions/{id}` | — | Get single session metadata (`id`, `name`, `fs`, `analysis_mode`, etc.) |
-| `DELETE` | `/sessions/{id}` | — | Delete a session and its associated data |
-| `GET` | `/sessions/{id}/analysis` | — | Fetch session analysis (`?legacy=true` for legacy format) |
-| `POST` | `/sessions/upload` | `multipart/form-data` | Single-shot upload (small CSVs only; prefer chunked upload for multi-MB 157-col files) |
-| **`POST`** | `/sessions/upload/init` | `multipart/form-data` | Initialize chunked upload → `{ "upload_id": "..." }` |
-| **`POST`** | `/sessions/upload/chunk` | `multipart/form-data` | Upload 1 MB chunk (`upload_id`, `chunk_index` 0-based, `chunk` file part) |
+| Method     | Endpoint                    | Content-Type          | Description                                                                            |
+| :--------- | :-------------------------- | :-------------------- | :------------------------------------------------------------------------------------- |
+| `GET`      | `/sessions`                 | —                     | List all sessions                                                                      |
+| `GET`      | `/sessions/{id}`            | —                     | Get single session metadata (`id`, `name`, `fs`, `analysis_mode`, etc.)                |
+| `DELETE`   | `/sessions/{id}`            | —                     | Delete a session and its associated data                                               |
+| `GET`      | `/sessions/{id}/analysis`   | —                     | Fetch session analysis (`?legacy=true` for legacy format)                              |
+| `POST`     | `/sessions/upload`          | `multipart/form-data` | Single-shot upload (small CSVs only; prefer chunked upload for multi-MB 157-col files) |
+| **`POST`** | `/sessions/upload/init`     | `multipart/form-data` | Initialize chunked upload → `{ "upload_id": "..." }`                                   |
+| **`POST`** | `/sessions/upload/chunk`    | `multipart/form-data` | Upload 1 MB chunk (`upload_id`, `chunk_index` 0-based, `chunk` file part)              |
 | **`POST`** | `/sessions/upload/complete` | `multipart/form-data` | Finalize upload (`upload_id`), validate CSV, **auto-queue RSS run** → `Session` object |
 
 ### `POST /sessions/upload/init` Form Fields
