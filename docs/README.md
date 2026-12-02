@@ -24,6 +24,7 @@ flowchart LR
 ## Documentation Index
 - **Design (`docs/design/`):**
   - [Dataset Audit & Best Data Points](./design/dataset-audit.md) — Cohort breakdown, 54-set sensor/annotation audit, Platinum sets & subjects
+  - [RSS Backend API Reference](./design/rss-backend-api.md) — Headless REST API docs for bypassing the frontend UI & exporting joint-angle CSVs/ZIPs
 - **Implementation (`docs/implementation/`):**
   - [File Map](./implementation/file-map.md) — Repo files & responsibilities
   - [wearlab Library](./implementation/wearlab.md) — Umbrella wearable analytics package architecture & API

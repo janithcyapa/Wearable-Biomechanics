@@ -6,6 +6,7 @@
 | `docs/design/` | Architecture, math, signal processing, and model specs | — | — |
 | `docs/design/dataset-audit.md` | Final 3-tier stratification & 54-set master audit table | All 54 sets (`T1/T2/T3`) | — |
 | `docs/design/dataset_tiers.csv` | Machine-readable 54-set tier lookup (`tier == 1, 2, 3`) | `pd.read_csv(...)` | [dataset-audit.md](../design/dataset-audit.md) |
+| `docs/design/rss-backend-api.md` | Headless REST API reference for team's RSS joint-angle backend | `/api/sessions/*`, `/api/analysis-runs/*` | — |
 | `literature/README.md` | Literature review tracker & synthesis table | — | — |
 | `literature/notes/` | Per-paper structured markdown notes (synced) | — | — |
 | `literature/papers/` | Local paper PDFs (**gitignored**) | — | — |
