@@ -1,77 +1,91 @@
-# Dataset Audit & Best Data Points Selection
+# Dataset Audit & 3-Stage Stratification
 
-> Complete cohort, set, sensor-integrity, and annotation-quality audit across all **54 sets**, **19 participants**, **26 IMU nodes**, and **246 lifts**.
-
-## 1. Cohort & Dataset Snapshot
-
-| Metric | Value | Notes |
-| :--- | :--- | :--- |
-| **Participants** | `19` (`15 M`, `4 F`) | Age `20–26` yr; Experience `0.0–9.0` yr; PB `30–130 kg` (`4` missing PB) |
-| **Skill Tiers** | `6` Novices (`0–0.04 yr`), `5` Recreational (`0.25–1.0 yr`), `8` Competitive (`1.5–9.0 yr`, Provincial/National/International) | — |
-| **Total Sets / Lifts** | `54` sets / `246` lifts | Loads: `20 kg` (`39` sets), `30 kg` (`8` sets), `40 kg` (`7` sets) |
-| **Clean 26/26 Sensor Sets** | `37 / 54` (`68.5%`) | Zero NaNs, zero flatlines |
-| **Clean 26/26 + 12/12 Markers** | `36 / 54` (`66.7%`) | Exact lift count match + 3 annotators per marker |
-| **Platinum Sets (26/26 + 12/12 + Video)** | `17 / 54` (`31.5%`) | Best ground-truth subset for visual verification |
+> Complete partition of all **54 sets** (`19` participants, `26` IMU nodes, `246` lifts) into 3 mutually exclusive stages (`18 + 19 + 17 = 54`).
 
 ```mermaid
 flowchart LR
-    All["54 Sets (246 Lifts)"] --> Clean["37 Sets: 26/26 Clean Sensors"]
-    All --> Flawed["17 Sets: Sensor Issues"]
-    Clean --> Gold["36 Sets: + Exact 12/12 Markers"]
-    Gold --> Plat["17 Platinum Sets: + Reference Video"]
-    Flawed --> M1["11 Sets: 1–4 Missing Sensors"]
-    Flawed --> M2["2 Sets: Partial NaNs (set_0008, set_0011)"]
-    Flawed --> M3["7 Sets: Flatlined Sensors (overlap with missing)"]
+    All["54 Sets (19 Participants)"] --> S1["Stage 1: Golden (18 sets, 10 lifters)"]
+    All --> S2["Stage 2: Numerically Complete Extended Test (19 sets)"]
+    All --> S3["Stage 3: Missing / Flatlined Data (17 sets)"]
 ```
 
 ---
 
-## 2. Best Participants (Ranked for Step-by-Step Analysis)
+## Stage 1 — Golden Dataset (Fundamental Analysis: `18` Sets, `78` Lifts, `10` Lifters)
 
-| Rank | Participant | Profile | Clean Sets (26/26) | Video Sets | Loads (`% PB`) | Lifts | Mean Annot. SD | Why Start Here |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | **`P0010`** | M, `5.0 yr`, PB `50 kg` | **4 / 4** (`set_0020–0023`) | **4 / 4** | `20, 30, 40 kg` (`40–80%`) | `16` | `75.5 ms` | **#1 Gold Subject:** 100% clean, 100% video, full 3-load progression up to 80% PB. |
-| **2** | **`P0008`** | M, `2.0 yr`, **National Winner**, PB `95 kg` | **3 / 3** (`set_0014–0016`) | **3 / 3** | `20, 40 kg` (`21–42%`) | `13` | `77.8 ms` | **Best Elite Male:** 100% clean, 100% video, tight agreement (`65–95 ms`). |
-| **3** | **`P0018`** | F, `9.0 yr`, **National/Int'l**, PB `100 kg` | **3 / 3** (`set_0049–0051`) | **2 / 3** | `20, 30 kg` (`20–30%`) | `13` | `86.5 ms` | **Best Elite Female:** Highest experience (`9 yr`), 100% clean, video on both loads. |
-| **4** | **`P0009`** | M, `4.0 yr`, PB `55 kg` | **3 / 3** (`set_0017–0019`) | **2 / 3** | `20, 40 kg` (`36–73%`) | `13` | `92.3 ms` | Clean 2-load progression (`36% → 73%` PB), 26/26 sensors. |
-| **5** | **`P0019`** | F, `3.25 yr`, **National/Int'l/Jr Rec**, PB `83 kg` | **3 / 3** (`set_0052–0054`) | **1 / 3** | `20, 30 kg` (`24–36%`) | `13` | `108.1 ms` | Second elite female, 100% clean sensors across both loads. |
-| **6** | **`P0014`** | M, `2.0 yr`, **National Winner**, PB `92 kg` | **4 / 6** (`set_0035–0038`) | `0 / 4` (clean) | `20, 30, 40 kg` (`22–44%`) | `16` (clean) | `90.6 ms` | High volume across all 3 loads (exclude `set_0033–0034` which have 5 bad sensors). |
-| **7** | **`P0015`** | M, `0.67 yr`, **Provincial Winner**, PB `130 kg` | **3 / 4** (`set_0039–0041`) | **2 / 3** (clean) | `20, 30 kg` (`15–23%`) | `13` (clean) | `87.8 ms` | Strongest PB (`130 kg`), clean `20 & 30 kg` (`set_0042` has flat `LEP`). |
-| **8** | **`P0003` / `P0007` / `P0011`** | Clean Novice & Light-Load Contrasts | **2 / 2** each | `0 / 1 / 1` | `20 kg` | `10` each | `65–80 ms` | Cleanest baselines for **Elite vs. Novice** comparison (`set_0004` has lowest SD in dataset: `44.1 ms`). |
+**Criteria:** `26/26` live sensors (`0` NaNs, `0` flatlines), exact `12/12` consensus markers, tight annotator SD (`< 96 ms`), diverse across **sex** (`3 F`, `7 M`), **experience** (`0.0–9.0 yr`), and **loads** (`20 / 30 / 40 kg`), with `14/18` video-backed.
 
----
-
-## 3. Top 10 Individual Sets ("Platinum" Starting Points)
-
-All have **26/26 clean sensors**, **0 NaNs**, **0 flatlines**, **12/12 consensus markers** (3 annotators), and **synchronized reference video** (sorted by tightest annotator agreement):
-
-| Set ID | Participant | Experience / Tier | Load (`% PB`) | Lifts | Mean Annot. SD |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`set_0023`** | `P0010` | `5.0 yr` | `40 kg` (`80.0%`) | `3` | **`55.6 ms`** |
-| **`set_0013`** | `P0007` | `1.0 yr` | `20 kg` (—) | `5` | **`60.5 ms`** |
-| **`set_0016`** | `P0008` | `2.0 yr` (National) | `20 kg` (`21.1%`) | `5` | **`65.4 ms`** |
-| **`set_0050`** | `P0018` | `9.0 yr` (Int'l) | `20 kg` (`20.0%`) | `5` | **`67.5 ms`** |
-| **`set_0025`** | `P0011` | `0.0 yr` (Novice) | `20 kg` (—) | `5` | **`69.3 ms`** |
-| **`set_0015`** | `P0008` | `2.0 yr` (National) | `40 kg` (`42.1%`) | `3` | **`72.6 ms`** |
-| **`set_0040`** | `P0015` | `0.67 yr` (Provincial) | `20 kg` (`15.4%`) | `5` | **`77.1 ms`** |
-| **`set_0020`** | `P0010` | `5.0 yr` | `20 kg` (`40.0%`) | `5` | **`77.6 ms`** |
-| **`set_0018`** | `P0009` | `4.0 yr` | `20 kg` (`36.4%`) | `5` | **`80.5 ms`** |
-| **`set_0021`** | `P0010` | `5.0 yr` | `20 kg` (`40.0%`) | `5` | **`82.3 ms`** |
-
-*(Also notable without video: `set_0004` (`P0003`, F, Provincial Winner, 26/26 sensors, lowest SD overall at `44.1 ms`) and `set_0036` (`P0014`, National Winner, `40 kg`, `68.8 ms`).)*
+| Set ID | ID | Name | Sex | Exp (yr) | Tier / Achievement | Load (`% PB`) | Lifts | Video | Mean SD |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`set_0025`** | `P0011` | Nirmal Samarawickrama | M | `0.00` | Novice | `20 kg` (—) | `5` | Yes | `69.3 ms` |
+| **`set_0028`** | `P0013` | Dulan Jayasooriya | M | `0.04` | Novice (Powerlifting) | `20 kg` (`28%`) | `5` | No | `78.7 ms` |
+| **`set_0040`** | `P0015` | Dulain Basnayake | M | `0.67` | Provincial 1st RU | `20 kg` (`15%`) | `5` | Yes | `77.1 ms` |
+| **`set_0041`** | `P0015` | Dulain Basnayake | M | `0.67` | Provincial 1st RU | `30 kg` (`23%`) | `3` | Yes | `89.2 ms` |
+| **`set_0013`** | `P0007` | Hivindu Kirulapana | M | `1.00` | Recreational | `20 kg` (—) | `5` | Yes | `60.5 ms` |
+| **`set_0004`** | `P0003` | Achalani Royal | F | `1.50` | Provincial 4th | `20 kg` (`36%`) | `5` | No | `44.1 ms` |
+| **`set_0005`** | `P0003` | Achalani Royal | F | `1.50` | Provincial 4th | `20 kg` (`36%`) | `5` | No | `86.4 ms` |
+| **`set_0014`** | `P0008` | Yewin Dissanayake | M | `2.00` | Interm. Bronze 2025 | `20 kg` (`21%`) | `5` | Yes | `95.5 ms` |
+| **`set_0015`** | `P0008` | Yewin Dissanayake | M | `2.00` | Interm. Bronze 2025 | `40 kg` (`42%`) | `3` | Yes | `72.6 ms` |
+| **`set_0016`** | `P0008` | Yewin Dissanayake | M | `2.00` | Interm. Bronze 2025 | `20 kg` (`21%`) | `5` | Yes | `65.4 ms` |
+| **`set_0054`** | `P0019` | Dinithi Wijekoon | F | `3.25` | National 2nd / Jr Rec | `30 kg` (`36%`) | `3` | No | `88.5 ms` |
+| **`set_0018`** | `P0009` | Yasith Dissanayake | M | `4.00` | Experienced | `20 kg` (`36%`) | `5` | Yes | `80.5 ms` |
+| **`set_0020`** | `P0010` | J W K Mahasen Jayasundara | M | `5.00` | Experienced | `20 kg` (`40%`) | `5` | Yes | `77.6 ms` |
+| **`set_0021`** | `P0010` | J W K Mahasen Jayasundara | M | `5.00` | Experienced | `20 kg` (`40%`) | `5` | Yes | `82.3 ms` |
+| **`set_0022`** | `P0010` | J W K Mahasen Jayasundara | M | `5.00` | Experienced | `30 kg` (`60%`) | `3` | Yes | `86.5 ms` |
+| **`set_0023`** | `P0010` | J W K Mahasen Jayasundara | M | `5.00` | Experienced | `40 kg` (`80%`) | `3` | Yes | `55.6 ms` |
+| **`set_0050`** | `P0018` | Nethmi Udara | F | `9.00` | National 1st RU (Int'l) | `20 kg` (`20%`) | `5` | Yes | `67.5 ms` |
+| **`set_0051`** | `P0018` | Nethmi Udara | F | `9.00` | National 1st RU (Int'l) | `30 kg` (`30%`) | `3` | Yes | `89.2 ms` |
 
 ---
 
-## 4. Sets to Exclude or Handle Carefully (`18 / 54` Sets)
+## Stage 2 — Numerically Complete, Extended Algorithm Testing (`19` Sets)
 
-| Issue Type | Affected Sets | Details |
-| :--- | :--- | :--- |
-| **All-26 Partial NaNs** | `set_0008` (`P0005`) | Partial NaNs across all 26 sensors — inspect gap before using. |
-| **4 Missing + 1 Flat** | `set_0033`, `set_0034` (`P0014`) | Missing `LHP, RHP, LS, LKD` + flatlined `LWD` (`21/26` ok). |
-| **3–4 Missing Sensors** | `set_0001`, `set_0002` (`P0001`) | Missing `RAD, RAP, RKD` (+ `LED` in `set_0002`); `set_0001` has `4/5` complete lifts. |
-| **1–2 Missing + Flat** | `set_0043`, `set_0044`, `set_0045` (`P0016`) | Missing `RKD` + flatlined `RHP` (+ `LKP` in `set_0045`). |
-| **2 Missing Sensors** | `set_0046`, `set_0047`, `set_0048` (`P0017`) | Missing `LAP, LKD` (`24/26` ok). |
-| **1 Missing Sensor** | `set_0030`, `set_0031`, `set_0032` (`P0002`) | Missing `LHD` (`25/26` ok). |
-| **Partial NaNs (2 sensors)** | `set_0011` (`P0006`) | Partial NaNs in `RSP, US`. |
-| **Flatlined Only** | `set_0027` (`P0012`: `LWD, RSP`), `set_0042` (`P0015`: `LEP`) | Zero-variance stuck sensors (`24–25/26` ok). |
-| **Lift Count Mismatch** | `set_0003` (`P0002`) | `26/26` sensors clean, but `sets_summary` says `5` lifts while `phase_markers_summary` has `6` lifts. |
+**Criteria:** `26/26` live sensors (`0` NaNs, `0` flatlines) — runs with zero imputation, held out from Stage 1 due to higher annotator SD (`> 96 ms`), no video, redundant repeats, missing PB, or `set_0003` lift-count mismatch. Ideal for **out-of-sample validation & stress testing**.
+
+| Set ID | ID | Name | Sex | Exp (yr) | Load (`% PB`) | Lifts | Video | Mean SD | Why Stage 2 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `set_0003` | `P0002` | Thevindu Samarasekera | M | `0.25` | `20 kg` (`36%`) | `5` (`6` mk) | No | `84.2 ms` | Lift-count mismatch (`5` vs `6` markers) |
+| `set_0006` | `P0004` | Pandula Thennakoon | M | `0.00` | `20 kg` (—) | `5` | No | `84.9 ms` | Novice, no PB, no video |
+| `set_0007` | `P0004` | Pandula Thennakoon | M | `0.00` | `20 kg` (—) | `5` | No | `133.9 ms` | Highest annotator SD in dataset |
+| `set_0009` | `P0005` | Induwara Liyanage | M | `1.00` | `20 kg` (`40%`) | `5` | No | `76.5 ms` | Held-out subject (no video; `set_0008` in S3) |
+| `set_0010` | `P0006` | Duleetha Malshan | M | `0.00` | `20 kg` (`50%`) | `5` | No | `98.2 ms` | Novice, high SD, no video |
+| `set_0012` | `P0007` | Hivindu Kirulapana | M | `1.00` | `20 kg` (—) | `5` | No | `99.2 ms` | Duplicate `20 kg`, higher SD, no video |
+| `set_0017` | `P0009` | Yasith Dissanayake | M | `4.00` | `20 kg` (`36%`) | `5` | No | `78.3 ms` | Duplicate `20 kg` without video |
+| `set_0019` | `P0009` | Yasith Dissanayake | M | `4.00` | `40 kg` (`73%`) | `3` | Yes | `118.1 ms` | High annotator SD (`118.1 ms`) |
+| `set_0024` | `P0011` | Nirmal Samarawickrama | M | `0.00` | `20 kg` (—) | `5` | No | `86.6 ms` | Duplicate novice `20 kg`, no video |
+| `set_0026` | `P0012` | J. M. Sudeshe Jayasinghe | M | `0.00` | `20 kg` (—) | `5` | Yes | `101.9 ms` | Novice, no PB, high SD (`101.9 ms`) |
+| `set_0029` | `P0013` | Dulan Jayasooriya | M | `0.04` | `20 kg` (`28%`) | `5` | No | `104.1 ms` | Duplicate `20 kg`, high SD, no video |
+| `set_0035` | `P0014` | Uvindu Piyumika | M | `2.00` | `30 kg` (`33%`) | `3` | No | `112.2 ms` | Held-out elite (`All Island Bronze`), high SD |
+| `set_0036` | `P0014` | Uvindu Piyumika | M | `2.00` | `40 kg` (`44%`) | `3` | No | `68.8 ms` | Held-out elite (`All Island Bronze`), no video |
+| `set_0037` | `P0014` | Uvindu Piyumika | M | `2.00` | `20 kg` (`22%`) | `5` | No | `104.2 ms` | Held-out elite, high SD, no video |
+| `set_0038` | `P0014` | Uvindu Piyumika | M | `2.00` | `20 kg` (`22%`) | `5` | No | `77.0 ms` | Held-out elite, no video |
+| `set_0039` | `P0015` | Dulain Basnayake | M | `0.67` | `20 kg` (`15%`) | `5` | No | `97.0 ms` | Duplicate `20 kg`, high SD, no video |
+| `set_0049` | `P0018` | Nethmi Udara | F | `9.00` | `20 kg` (`20%`) | `5` | No | `102.8 ms` | Duplicate `20 kg`, high SD, no video |
+| `set_0052` | `P0019` | Dinithi Wijekoon | F | `3.25` | `20 kg` (`24%`) | `5` | No | `119.2 ms` | High annotator SD (`119.2 ms`), no video |
+| `set_0053` | `P0019` | Dinithi Wijekoon | F | `3.25` | `20 kg` (`24%`) | `5` | Yes | `116.6 ms` | High annotator SD (`116.6 ms`) |
+
+---
+
+## Stage 3 — Numerically Incomplete / Missing & Flatlined Data (`17` Sets)
+
+**Criteria:** `< 26` live sensors (all-NaN missing sensors, partial NaNs, or zero-variance flatlined sensors). Reserved for **imputation & missing-node robustness testing**.
+
+| Set ID | ID | Name | Sex | Exp (yr) | Load | Live Sensors | Exact Sensor / Data Issue |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `set_0001` | `P0001` | Enuka Mendis | M | `0.00` | `20 kg` | `23 / 26` | Missing `RAD, RAP, RKD`; only `4/5` complete lifts |
+| `set_0002` | `P0001` | Enuka Mendis | M | `0.00` | `20 kg` | `22 / 26` | Missing `LED, RAD, RAP, RKD` |
+| `set_0008` | `P0005` | Induwara Liyanage | M | `1.00` | `20 kg` | `0 / 26` clean | Partial NaNs across all 26 sensors |
+| `set_0011` | `P0006` | Duleetha Malshan | M | `0.00` | `20 kg` | `24 / 26` | Partial NaNs on `RSP, US` |
+| `set_0027` | `P0012` | J. M. Sudeshe Jayasinghe | M | `0.00` | `20 kg` | `24 / 26` | Flatlined `LWD, RSP` |
+| `set_0030` | `P0002` | Thevindu Samarasekera | M | `0.25` | `20 kg` | `25 / 26` | Missing `LHD` |
+| `set_0031` | `P0002` | Thevindu Samarasekera | M | `0.25` | `20 kg` | `25 / 26` | Missing `LHD` |
+| `set_0032` | `P0002` | Thevindu Samarasekera | M | `0.25` | `30 kg` | `25 / 26` | Missing `LHD` |
+| `set_0033` | `P0014` | Uvindu Piyumika | M | `2.00` | `20 kg` | `21 / 26` | Missing `LHP, RHP, LS, LKD` + flatlined `LWD` |
+| `set_0034` | `P0014` | Uvindu Piyumika | M | `2.00` | `20 kg` | `21 / 26` | Missing `LHP, RHP, LS, LKD` + flatlined `LWD` |
+| `set_0042` | `P0015` | Dulain Basnayake | M | `0.67` | `40 kg` | `25 / 26` | Flatlined `LEP` |
+| `set_0043` | `P0016` | Thisaree Senanayake | F | `0.50` | `20 kg` | `24 / 26` | Missing `RKD` + flatlined `RHP` |
+| `set_0044` | `P0016` | Thisaree Senanayake | F | `0.50` | `20 kg` | `24 / 26` | Missing `RKD` + flatlined `RHP` |
+| `set_0045` | `P0016` | Thisaree Senanayake | F | `0.50` | `20 kg` | `23 / 26` | Missing `RKD` + flatlined `LKP, RHP` |
+| `set_0046` | `P0017` | Chamalki Weebadde | M | `3.00` | `20 kg` | `24 / 26` | Missing `LAP, LKD` |
+| `set_0047` | `P0017` | Chamalki Weebadde | M | `3.00` | `20 kg` | `24 / 26` | Missing `LAP, LKD` |
+| `set_0048` | `P0017` | Chamalki Weebadde | M | `3.00` | `30 kg` | `24 / 26` | Missing `LAP, LKD` |
