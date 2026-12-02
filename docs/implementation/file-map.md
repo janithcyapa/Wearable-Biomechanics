@@ -21,5 +21,6 @@
 | `sandbox/02_export_h5_to_orbix_csv.py` | Export H5 set / lift range / phase(s) to OrbiX 157-col CSV with fixed/adaptive SD padding & `.meta.json` | CLI (`--set`, `--lifts`, `--phases`, `--pad-mode`) | [dataset-audit.md](../design/dataset-audit.md) |
 | `sandbox/03_wearable_analysis_runner.py` | Headless RSS uploader & queue runner (exports H5 slice → chunked upload → optional poll & ZIP download) | CLI (`--url`, `--set`, `--lifts`, `--phases`, `--epochs`, `--wait`) | [rss-backend-api.md](../design/rss-backend-api.md) |
 | `sandbox/04_visualize_limb_angle_modes.py` | Interactive pastel time-series inspector for RSS 13 joints & 18 segment modes with aligned phase markers + ±1 SD bands | CLI (`--export-dir`, `--meta-json`) | [rss-backend-api.md](../design/rss-backend-api.md) |
+| `sandbox/05_build_enriched_h5.py` | Merge raw H5 IMU + original metadata + aligned markers + RSS `limb_angle_modes/` + `run_record/` into one compressed enriched `.h5` (drops `poincare/` & `transfer_entropy/`) | CLI (`--export-dir` or `--zip`, `--meta-json`) | [rss-backend-api.md](../design/rss-backend-api.md) |
 | `sandbox/01_svd_pca_eda.ipynb` | Initial 5-part spectral EDA (PCA synergies, phase eigendecomp, lift SVD, L/R symmetry & residuals, SSA) | All 54 sets (`246` lifts) | — |
 | `dataset/` | Local dataset files or symlink (**gitignored**, never synced) | — | — |
