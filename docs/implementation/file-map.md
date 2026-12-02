@@ -9,6 +9,11 @@
 | `literature/README.md` | Literature review tracker & synthesis table | — | — |
 | `literature/notes/` | Per-paper structured markdown notes (synced) | — | — |
 | `literature/papers/` | Local paper PDFs (**gitignored**) | — | — |
+| `pyproject.toml` | Editable package config for `wearlab` (`pip install -e .`) | `wearlab` | [wearlab.md](./wearlab.md) |
+| `wearlab/io/dataset.py` | Tier-aware HDF5/CSV loaders & sensor health audit | `load_metadata()`, `list_sets()`, `load_set()`, `sensor_health()` | [dataset-audit.md](../design/dataset-audit.md) |
+| `wearlab/imu/kinematics.py` | General IMU magnitudes, demeaning, z-scoring, NaN interp | `vector_magnitude()`, `demean_channels()`, `zscore_channels()` | [wearlab.md](./wearlab.md) |
+| `wearlab/biomech/lifts.py` | Clean & Jerk lift slicing, phase segmentation, time resampling | `extract_lifts()`, `extract_phase_segments()`, `resample_segment()` | [wearlab.md](./wearlab.md) |
+| `wearlab/signals/spectral.py` | Exact PCA, effective rank, subspace similarity, Hankel SSA | `pca_cov()`, `effective_rank()`, `subspace_similarity()`, `ssa_decompose()` | [wearlab.md](./wearlab.md) |
 | `sandbox/` | Scratchpad for freeform EDA & quick experiments | — | — |
 | `sandbox/01_svd_pca_eda.ipynb` | Initial 5-part spectral EDA (PCA synergies, phase eigendecomp, lift SVD, L/R symmetry & residuals, SSA) | All 54 sets (`246` lifts) | — |
 | `dataset/` | Local dataset files or symlink (**gitignored**, never synced) | — | — |

@@ -7,8 +7,9 @@
 ## System Map
 ```mermaid
 flowchart LR
-    D["Local Dataset (dataset/ — gitignored)"] --> E["Initial EDA & Prototyping (sandbox/)"]
-    L["Literature Review (literature/)"] --> E
+    D["Local Dataset (dataset/ — gitignored)"] --> WL["wearlab (io, imu, biomech, signals)"]
+    WL --> E["EDA & Prototyping (sandbox/)"]
+    L["Literature Review (literature/)"] -.-> E
     E --> Docs["Living Docs (docs/design & docs/implementation)"]
 ```
 
@@ -25,5 +26,6 @@ flowchart LR
   - [Dataset Audit & Best Data Points](./design/dataset-audit.md) — Cohort breakdown, 54-set sensor/annotation audit, Platinum sets & subjects
 - **Implementation (`docs/implementation/`):**
   - [File Map](./implementation/file-map.md) — Repo files & responsibilities
+  - [wearlab Library](./implementation/wearlab.md) — Umbrella wearable analytics package architecture & API
 - **Literature (`literature/`):**
   - [Literature Review Tracker](../literature/README.md) — Papers, methods, and synthesis

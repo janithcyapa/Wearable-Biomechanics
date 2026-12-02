@@ -15,6 +15,11 @@
 │   ├── README.md       # Paper tracker & synthesis table
 │   ├── notes/          # Per-paper structured notes (.md)
 │   └── papers/         # Local PDFs (gitignored)
+├── wearlab/            # Reusable wearable multi-sensor Python library (`pip install -e .`)
+│   ├── io/             # Tier-aware HDF5 & CSV dataset loaders + sensor health audit
+│   ├── imu/            # Orientation-invariant magnitudes, scaling, NaN interpolation
+│   ├── biomech/        # Lift extraction, canonical phase slicing, time normalization
+│   └── signals/        # Exact PCA, effective rank, subspace angles, Hankel SSA
 ├── sandbox/            # Scratchpad for freeform EDA & quick experiments
 └── dataset/            # Local dataset files or symlink (gitignored, never synced)
 ```
