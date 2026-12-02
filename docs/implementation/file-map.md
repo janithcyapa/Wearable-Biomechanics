@@ -20,5 +20,6 @@
 | `sandbox/01_phase_start_aligned_eda.py` | Tier 1 start-aligned unwarped phase envelopes (`|a|/g` & `|ω|`, pastel Plotly HTML) | 20 Tier 1 sets (`86` lifts) | [dataset-audit.md](../design/dataset-audit.md) |
 | `sandbox/02_export_h5_to_orbix_csv.py` | Export H5 set / lift range / phase(s) to OrbiX 157-col CSV with fixed/adaptive SD padding & `.meta.json` | CLI (`--set`, `--lifts`, `--phases`, `--pad-mode`) | [dataset-audit.md](../design/dataset-audit.md) |
 | `sandbox/03_wearable_analysis_runner.py` | Headless RSS uploader & queue runner (exports H5 slice → chunked upload → optional poll & ZIP download) | CLI (`--url`, `--set`, `--lifts`, `--phases`, `--epochs`, `--wait`) | [rss-backend-api.md](../design/rss-backend-api.md) |
+| `sandbox/04_visualize_limb_angle_modes.py` | Interactive 3D body motion visualizer from RSS `limb_angle_modes/` (quaternions + Mode 1/2/3 axis arrows + synced mode curves) | CLI (`--export-dir`, `--stride`) | [rss-backend-api.md](../design/rss-backend-api.md) |
 | `sandbox/01_svd_pca_eda.ipynb` | Initial 5-part spectral EDA (PCA synergies, phase eigendecomp, lift SVD, L/R symmetry & residuals, SSA) | All 54 sets (`246` lifts) | — |
 | `dataset/` | Local dataset files or symlink (**gitignored**, never synced) | — | — |
