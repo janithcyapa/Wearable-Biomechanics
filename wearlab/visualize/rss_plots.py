@@ -1,4 +1,12 @@
-"""Pastel Left vs. Right Joint & Segment Mode Time-Series HTML Plotter for Clean RSS Bundles."""
+"""Pastel Left vs. Right Joint & Segment Mode Time-Series HTML Plotter for Clean RSS Bundles.
+
+Features:
+  - 2 subplots by default: Left (top) vs. Right (bottom) RSS Joint Rotations / Segment Modes
+  - Checkbox "Show Raw Accel & Gyro (6 plots)" expands to 6 synced subplots:
+      Left RSS | Left Raw Accel (AX,AY,AZ) | Left Raw Gyro (GX,GY,GZ) |
+      Right RSS | Right Raw Accel (AX,AY,AZ) | Right Raw Gyro (GX,GY,GZ)
+  - Synced time axis, optional synced L/R Y-scale, and aligned consensus phase markers + ±1 SD bands.
+"""
 
 from __future__ import annotations
 
@@ -18,6 +26,44 @@ PHASE_BAND_COLORS = [
     "rgba(244, 165, 174, 0.14)",  # Pastel Coral
     "rgba(251, 209, 162, 0.14)",  # Pastel Peach
 ]
+
+# Exact rss-human-v2 primary IMU short-code mapping per segment & joint
+SEGMENT_TO_SENSOR = {
+    "pelvis_to_lower_spine": "LS",
+    "mid_to_upper_spine": "US",
+    "neck_to_right_shoulder": "RSP",
+    "neck_to_left_shoulder": "LSP",
+    "right_shoulder_to_elbow": "RSD",
+    "left_shoulder_to_elbow": "LSD",
+    "right_elbow_to_wrist": "RED",
+    "left_elbow_to_wrist": "LED",
+    "right_wrist_to_hand": "RWD",
+    "left_wrist_to_hand": "LWD",
+    "pelvis_to_right_hip": "RHP",
+    "pelvis_to_left_hip": "LHP",
+    "right_hip_to_knee": "RHD",
+    "left_hip_to_knee": "LHD",
+    "right_knee_to_ankle": "RKD",
+    "left_knee_to_ankle": "LKD",
+    "right_ankle_to_foot": "RAD",
+    "left_ankle_to_foot": "LAD",
+}
+
+JOINT_TO_SENSOR = {
+    "left_ankle": "LAD",
+    "right_ankle": "RAD",
+    "left_knee": "LKD",
+    "right_knee": "RKD",
+    "left_hip": "LHD",
+    "right_hip": "RHD",
+    "left_shoulder": "LSD",
+    "right_shoulder": "RSD",
+    "left_elbow": "LED",
+    "right_elbow": "RED",
+    "left_wrist": "LWD",
+    "right_wrist": "RWD",
+    "mid_back": "US",
+}
 
 JOINT_PAIRS = [
     ("joint::knee", "Knee (Left vs. Right)", "left_knee", "right_knee"),
@@ -42,27 +88,53 @@ SEGMENT_PAIRS = [
 ]
 
 
-def _pack_joint(df: pd.DataFrame, name: str) -> dict:
+def _pack_raw(raw_df: pd.DataFrame, sensor: str | None) -> tuple[list[dict] | None, list[dict] | None]:
+    if not sensor or f"{sensor}_AX" not in raw_df.columns:
+        return None, None
+    acc = [
+        {"name": f"{sensor} AX", "y": np.round(raw_df[f"{sensor}_AX"].values, 2).tolist(), "color": "#D95F76", "dash": "solid"},
+        {"name": f"{sensor} AY", "y": np.round(raw_df[f"{sensor}_AY"].values, 2).tolist(), "color": "#4A90D9", "dash": "solid"},
+        {"name": f"{sensor} AZ", "y": np.round(raw_df[f"{sensor}_AZ"].values, 2).tolist(), "color": "#3AA68E", "dash": "solid"},
+    ]
+    gyr = [
+        {"name": f"{sensor} GX", "y": np.round(raw_df[f"{sensor}_GX"].values, 2).tolist(), "color": "#D98A3C", "dash": "solid"},
+        {"name": f"{sensor} GY", "y": np.round(raw_df[f"{sensor}_GY"].values, 2).tolist(), "color": "#7D63B8", "dash": "solid"},
+        {"name": f"{sensor} GZ", "y": np.round(raw_df[f"{sensor}_GZ"].values, 2).tolist(), "color": "#3D8EB9", "dash": "solid"},
+    ]
+    return acc, gyr
+
+
+def _pack_joint(jr_df: pd.DataFrame, raw_df: pd.DataFrame, name: str) -> dict:
+    sensor = JOINT_TO_SENSOR.get(name)
+    acc, gyr = _pack_raw(raw_df, sensor)
     return {
         "subtitle": name.replace("_", " ").title(),
+        "sensor": sensor,
         "traces": [
-            {"name": "Flexion / Extension", "y": np.round(df[f"{name}_flexion_extension_deg"].values, 2).tolist(), "color": "#D95F76", "dash": "solid"},
-            {"name": "Abduction / Adduction", "y": np.round(df[f"{name}_abduction_adduction_deg"].values, 2).tolist(), "color": "#4A90D9", "dash": "solid"},
-            {"name": "Axial Rotation", "y": np.round(df[f"{name}_axial_rotation_deg"].values, 2).tolist(), "color": "#3AA68E", "dash": "solid"},
-            {"name": "Total Magnitude", "y": np.round(df[f"{name}_magnitude_deg"].values, 2).tolist(), "color": "#9B89D9", "dash": "dot"},
+            {"name": "Flexion / Extension", "y": np.round(jr_df[f"{name}_flexion_extension_deg"].values, 2).tolist(), "color": "#D95F76", "dash": "solid"},
+            {"name": "Abduction / Adduction", "y": np.round(jr_df[f"{name}_abduction_adduction_deg"].values, 2).tolist(), "color": "#4A90D9", "dash": "solid"},
+            {"name": "Axial Rotation", "y": np.round(jr_df[f"{name}_axial_rotation_deg"].values, 2).tolist(), "color": "#3AA68E", "dash": "solid"},
+            {"name": "Total Magnitude", "y": np.round(jr_df[f"{name}_magnitude_deg"].values, 2).tolist(), "color": "#9B89D9", "dash": "dot"},
         ],
+        "acc": acc,
+        "gyr": gyr,
     }
 
 
-def _pack_segment(df: pd.DataFrame, name: str) -> dict:
+def _pack_segment(sm_df: pd.DataFrame, raw_df: pd.DataFrame, name: str) -> dict:
+    sensor = SEGMENT_TO_SENSOR.get(name)
+    acc, gyr = _pack_raw(raw_df, sensor)
     return {
         "subtitle": name.replace("_", " ").title(),
+        "sensor": sensor,
         "traces": [
-            {"name": "Mode 1", "y": np.round(np.rad2deg(df[f"{name}_mode_1"].values), 2).tolist(), "color": "#D95F76", "dash": "solid"},
-            {"name": "Mode 2", "y": np.round(np.rad2deg(df[f"{name}_mode_2"].values), 2).tolist(), "color": "#4A90D9", "dash": "solid"},
-            {"name": "Mode 3", "y": np.round(np.rad2deg(df[f"{name}_mode_3"].values), 2).tolist(), "color": "#3AA68E", "dash": "solid"},
-            {"name": "Reconstructed Angle", "y": np.round(np.rad2deg(df[f"{name}_reconstructed_angle"].values), 2).tolist(), "color": "#9B89D9", "dash": "dot"},
+            {"name": "Mode 1", "y": np.round(np.rad2deg(sm_df[f"{name}_mode_1"].values), 2).tolist(), "color": "#D95F76", "dash": "solid"},
+            {"name": "Mode 2", "y": np.round(np.rad2deg(sm_df[f"{name}_mode_2"].values), 2).tolist(), "color": "#4A90D9", "dash": "solid"},
+            {"name": "Mode 3", "y": np.round(np.rad2deg(sm_df[f"{name}_mode_3"].values), 2).tolist(), "color": "#3AA68E", "dash": "solid"},
+            {"name": "Reconstructed Angle", "y": np.round(np.rad2deg(sm_df[f"{name}_reconstructed_angle"].values), 2).tolist(), "color": "#9B89D9", "dash": "dot"},
         ],
+        "acc": acc,
+        "gyr": gyr,
     }
 
 
@@ -71,10 +143,11 @@ def plot_bundle_timeseries(
     out_html: str | Path | None = None,
     open_browser: bool = False,
 ) -> Path:
-    """Generate an interactive pastel Left vs. Right Joint & Segment Mode HTML plot for a CleanBundle."""
+    """Generate an interactive pastel Left vs. Right HTML plot (with optional 6-plot raw Accel/Gyro view)."""
     bundle = bundle_or_dir if isinstance(bundle_or_dir, CleanBundle) else load_clean_bundle(bundle_or_dir)
     jr_df = bundle.joint_rotations
     sm_df = bundle.segment_modes
+    raw_df = bundle.raw_imu
     pm_df = bundle.phase_markers
 
     t_arr = np.round(jr_df["time_seconds"].values, 3).tolist()
@@ -98,8 +171,8 @@ def plot_bundle_timeseries(
         pair_data[key] = {
             "title": label,
             "unit": "deg (from rad)",
-            "left": _pack_segment(sm_df, left_name),
-            "right": _pack_segment(sm_df, right_name) if (right_name and f"{right_name}_mode_1" in sm_df.columns) else None,
+            "left": _pack_segment(sm_df, raw_df, left_name),
+            "right": _pack_segment(sm_df, raw_df, right_name) if (right_name and f"{right_name}_mode_1" in sm_df.columns) else None,
         }
 
     for key, label, left_name, right_name in JOINT_PAIRS:
@@ -109,8 +182,8 @@ def plot_bundle_timeseries(
         pair_data[key] = {
             "title": label,
             "unit": "deg",
-            "left": _pack_joint(jr_df, left_name),
-            "right": _pack_joint(jr_df, right_name) if (right_name and f"{right_name}_flexion_extension_deg" in jr_df.columns) else None,
+            "left": _pack_joint(jr_df, raw_df, left_name),
+            "right": _pack_joint(jr_df, raw_df, right_name) if (right_name and f"{right_name}_flexion_extension_deg" in jr_df.columns) else None,
         }
 
     title_str = f"{bundle.root.name} ({bundle.metadata.get('participant', {}).get('name', bundle.set_id)})"
@@ -118,7 +191,7 @@ def plot_bundle_timeseries(
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>{title_str} — Left vs. Right Modes &amp; Joint Angles</title>
+  <title>{title_str} — Left vs. Right Modes, Joint Angles &amp; Raw IMU</title>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FCFCFD; color: #2E2E38; margin: 0; padding: 14px 18px; }}
@@ -128,7 +201,7 @@ def plot_bundle_timeseries(
     select {{ font-size: 13.5px; padding: 6px 10px; border-radius: 7px; border: 1px solid #CFD4E2; background: #F8F9FC; color: #222; min-width: 280px; cursor: pointer; }}
     .badge {{ font-size: 12px; color: #666; margin-left: auto; }}
     .card {{ background: #FFFFFF; border: 1px solid #EAEAF0; border-radius: 10px; padding: 10px; }}
-    #plot {{ width: 100%; height: 780px; }}
+    #plot {{ width: 100%; }}
   </style>
 </head>
 <body>
@@ -136,6 +209,7 @@ def plot_bundle_timeseries(
     <h2>{title_str}</h2>
     <label for="pairSelect">Select Segment / Joint:</label>
     <select id="pairSelect"></select>
+    <label><input type="checkbox" id="showRaw" /> Show Raw Accel &amp; Gyro (6 plots)</label>
     <label><input type="checkbox" id="showSD" checked /> ±1 SD Marker Bands</label>
     <label><input type="checkbox" id="syncY" checked /> Sync Left/Right Y-Scale</label>
     <span class="badge">Window: {t_arr[-1]:.2f} s ({len(t_arr)} frames) &nbsp;|&nbsp; Markers: {len(markers)}</span>
@@ -164,51 +238,123 @@ def plot_bundle_timeseries(
         if (showSD && m.sd_s > 0) {{
           shapes.push({{ type: "rect", xref: xAxisName, yref: yDomainRef, x0: Math.max(0, m.t_s - m.sd_s), x1: Math.min(T[T.length - 1], m.t_s + m.sd_s), y0: 0, y1: 1, fillcolor: "rgba(217, 95, 118, 0.16)", line: {{ width: 0 }}, layer: "below" }});
         }}
-        shapes.push({{ type: "line", xref: xAxisName, yref: yDomainRef, x0: m.t_s, x1: m.t_s, y0: 0, y1: 1, line: {{ color: "#5C5C70", width: 1.4, dash: "dash" }} }});
+        shapes.push({{ type: "line", xref: xAxisName, yref: yDomainRef, x0: m.t_s, x1: m.t_s, y0: 0, y1: 1, line: {{ color: "#5C5C70", width: 1.3, dash: "dash" }} }});
         if (showLabels) {{
-          annotations.push({{ x: m.t_s, y: 1.03 + (idx % 2) * 0.055, xref: xAxisName, yref: yDomainRef, text: "<b>" + m.marker + "</b> (" + m.t_s.toFixed(2) + "s)", showarrow: false, font: {{ size: 10, color: "#333344" }}, bgcolor: "rgba(255,255,255,0.88)", bordercolor: "#DCDCE6", borderwidth: 1, borderpad: 2 }});
+          annotations.push({{ x: m.t_s, y: 1.03 + (idx % 2) * 0.045, xref: xAxisName, yref: yDomainRef, text: "<b>" + m.marker + "</b> (" + m.t_s.toFixed(2) + "s)", showarrow: false, font: {{ size: 10, color: "#333344" }}, bgcolor: "rgba(255,255,255,0.88)", bordercolor: "#DCDCE6", borderwidth: 1, borderpad: 2 }});
         }}
       }});
     }}
 
+    function yBounds(listOfTraceArrays) {{
+      const vals = listOfTraceArrays.filter(Boolean).flatMap(arr => arr.flatMap(t => t.y));
+      if (!vals.length) return undefined;
+      const mn = Math.min(...vals), mx = Math.max(...vals), pad = Math.max(1.5, (mx - mn) * 0.08);
+      return [mn - pad, mx + pad];
+    }}
+
     function render() {{
       const pair = PAIRS[sel.value];
+      const showRaw = document.getElementById("showRaw").checked;
       const showSD = document.getElementById("showSD").checked;
       const syncY = document.getElementById("syncY").checked;
       const hasRight = Boolean(pair.right);
-      const traces = [], shapes = [], annotations = [];
 
-      pair.left.traces.forEach(tr => traces.push({{ x: T, y: tr.y, mode: "lines", name: tr.name, legendgroup: tr.name, line: {{ color: tr.color, width: tr.dash === "dot" ? 1.8 : 2.4, dash: tr.dash }}, hovertemplate: tr.name + ": %{{y:.2f}}° @ %{{x:.2f}}s<extra></extra>", xaxis: "x", yaxis: "y" }}));
+      // Build ordered panel specs: [{{ title, unit, traces, syncGroup }}]
+      const panels = [];
+      panels.push({{ title: pair.left.subtitle + " — RSS", unit: pair.unit, traces: pair.left.traces, group: "rss", legendKey: "rss" }});
+      if (showRaw && pair.left.acc) {{
+        panels.push({{ title: pair.left.subtitle + " (" + pair.left.sensor + ") — Raw Accel", unit: "m/s²", traces: pair.left.acc, group: "acc", legendKey: "acc" }});
+        panels.push({{ title: pair.left.subtitle + " (" + pair.left.sensor + ") — Raw Gyro", unit: "deg/s", traces: pair.left.gyr, group: "gyr", legendKey: "gyr" }});
+      }}
       if (hasRight) {{
-        pair.right.traces.forEach(tr => traces.push({{ x: T, y: tr.y, mode: "lines", name: tr.name, legendgroup: tr.name, showlegend: false, line: {{ color: tr.color, width: tr.dash === "dot" ? 1.8 : 2.4, dash: tr.dash }}, hovertemplate: tr.name + ": %{{y:.2f}}° @ %{{x:.2f}}s<extra></extra>", xaxis: "x2", yaxis: "y2" }}));
+        panels.push({{ title: pair.right.subtitle + " — RSS", unit: pair.unit, traces: pair.right.traces, group: "rss", legendKey: "rss" }});
+        if (showRaw && pair.right.acc) {{
+          panels.push({{ title: pair.right.subtitle + " (" + pair.right.sensor + ") — Raw Accel", unit: "m/s²", traces: pair.right.acc, group: "acc", legendKey: "acc" }});
+          panels.push({{ title: pair.right.subtitle + " (" + pair.right.sensor + ") — Raw Gyro", unit: "deg/s", traces: pair.right.gyr, group: "gyr", legendKey: "gyr" }});
+        }}
       }}
 
-      let yRange = undefined;
+      const nP = panels.length;
+      const plotEl = document.getElementById("plot");
+      plotEl.style.height = (nP <= 2 ? 780 : nP * 245) + "px";
+
+      const syncedRanges = {{}};
       if (hasRight && syncY) {{
-        const vals = [...pair.left.traces.flatMap(t => t.y), ...pair.right.traces.flatMap(t => t.y)];
-        const mn = Math.min(...vals), mx = Math.max(...vals), pad = Math.max(2, (mx - mn) * 0.08);
-        yRange = [mn - pad, mx + pad];
+        syncedRanges.rss = yBounds([pair.left.traces, pair.right.traces]);
+        if (showRaw) {{
+          syncedRanges.acc = yBounds([pair.left.acc, pair.right.acc]);
+          syncedRanges.gyr = yBounds([pair.left.gyr, pair.right.gyr]);
+        }}
       }}
 
-      addMarkers(shapes, annotations, "x", "y domain", true, showSD);
-      annotations.push({{ text: "<b>" + pair.left.subtitle + "</b>", xref: "x domain", yref: "y domain", x: 0.005, y: 0.98, xanchor: "left", yanchor: "top", showarrow: false, font: {{ size: 12.5, color: "#333344" }}, bgcolor: "rgba(255,255,255,0.85)", borderpad: 3 }});
+      const traces = [], shapes = [], annotations = [];
+      const seenGroups = new Set();
+      const gap = nP <= 2 ? 0.08 : 0.032;
+      const h = (1.0 - gap * (nP - 1)) / nP;
+      const lastXName = nP === 1 ? "x" : "x" + nP;
 
-      const layout = {{ paper_bgcolor: "#FFFFFF", plot_bgcolor: "#FFFFFF", margin: {{ t: 95, b: 48, l: 65, r: 25 }}, hovermode: "x unified", legend: {{ orientation: "h", yanchor: "bottom", y: 1.10, xanchor: "right", x: 1.0 }}, shapes, annotations }};
-      if (hasRight) {{
-        addMarkers(shapes, annotations, "x2", "y2 domain", false, showSD);
-        annotations.push({{ text: "<b>" + pair.right.subtitle + "</b>", xref: "x2 domain", yref: "y2 domain", x: 0.005, y: 0.98, xanchor: "left", yanchor: "top", showarrow: false, font: {{ size: 12.5, color: "#333344" }}, bgcolor: "rgba(255,255,255,0.85)", borderpad: 3 }});
-        layout.xaxis = {{ anchor: "y", showticklabels: false, gridcolor: "rgba(0,0,0,0.06)", matches: "x2" }};
-        layout.yaxis = {{ domain: [0.54, 1.0], title: "Angle (" + pair.unit + ")", range: yRange, gridcolor: "rgba(0,0,0,0.06)", zerolinecolor: "rgba(0,0,0,0.16)" }};
-        layout.xaxis2 = {{ anchor: "y2", title: "Time (s)", gridcolor: "rgba(0,0,0,0.06)" }};
-        layout.yaxis2 = {{ domain: [0.0, 0.46], title: "Angle (" + pair.unit + ")", range: yRange, gridcolor: "rgba(0,0,0,0.06)", zerolinecolor: "rgba(0,0,0,0.16)" }};
-      }} else {{
-        layout.xaxis = {{ title: "Time (s)", gridcolor: "rgba(0,0,0,0.06)" }};
-        layout.yaxis = {{ title: "Angle (" + pair.unit + ")", gridcolor: "rgba(0,0,0,0.06)", zerolinecolor: "rgba(0,0,0,0.16)" }};
-      }}
+      const layout = {{
+        paper_bgcolor: "#FFFFFF",
+        plot_bgcolor: "#FFFFFF",
+        margin: {{ t: nP <= 2 ? 95 : 85, b: 48, l: 68, r: 25 }},
+        hovermode: "x unified",
+        legend: {{ orientation: "h", yanchor: "bottom", y: 1.045, xanchor: "right", x: 1.0, font: {{ size: 11 }} }},
+        shapes,
+        annotations,
+      }};
+
+      panels.forEach((p, idx) => {{
+        const k = idx + 1;
+        const xRef = k === 1 ? "x" : "x" + k;
+        const yRef = k === 1 ? "y" : "y" + k;
+        const xKey = k === 1 ? "xaxis" : "xaxis" + k;
+        const yKey = k === 1 ? "yaxis" : "yaxis" + k;
+        const yTop = 1.0 - idx * (h + gap);
+        const yBot = Math.max(0.0, yTop - h);
+
+        const showLeg = !seenGroups.has(p.legendKey);
+        seenGroups.add(p.legendKey);
+
+        p.traces.forEach(tr => {{
+          const cleanName = p.group === "rss" ? tr.name : tr.name.split(" ").slice(-1)[0];
+          traces.push({{
+            x: T, y: tr.y, mode: "lines", name: cleanName, legendgroup: cleanName, showlegend: showLeg,
+            line: {{ color: tr.color, width: tr.dash === "dot" ? 1.7 : 2.2, dash: tr.dash }},
+            hovertemplate: tr.name + ": %{{y:.2f}} " + p.unit + " @ %{{x:.2f}}s<extra></extra>",
+            xaxis: xRef, yaxis: yRef,
+          }});
+        }});
+
+        addMarkers(shapes, annotations, xRef, yRef + " domain", idx === 0, showSD);
+        annotations.push({{
+          text: "<b>" + p.title + "</b>",
+          xref: xRef + " domain", yref: yRef + " domain", x: 0.005, y: 0.97, xanchor: "left", yanchor: "top",
+          showarrow: false, font: {{ size: 11.5, color: "#333344" }},
+          bgcolor: "rgba(255,255,255,0.88)", borderpad: 2.5,
+        }});
+
+        const isLast = (idx === nP - 1);
+        layout[xKey] = {{
+          anchor: yRef,
+          showticklabels: isLast,
+          title: isLast ? "Time (s)" : undefined,
+          gridcolor: "rgba(0,0,0,0.06)",
+          matches: isLast ? undefined : lastXName,
+        }};
+        layout[yKey] = {{
+          domain: [yBot, yTop],
+          title: p.unit,
+          range: syncedRanges[p.group],
+          gridcolor: "rgba(0,0,0,0.06)",
+          zerolinecolor: "rgba(0,0,0,0.16)",
+        }};
+      }});
+
       Plotly.react("plot", traces, layout, {{ responsive: true }});
     }}
 
     sel.addEventListener("change", render);
+    document.getElementById("showRaw").addEventListener("change", render);
     document.getElementById("showSD").addEventListener("change", render);
     document.getElementById("syncY").addEventListener("change", render);
     render();
