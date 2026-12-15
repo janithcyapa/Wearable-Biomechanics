@@ -15,7 +15,7 @@ from wearlab.visualize.rss_plots import (
 
 
 def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
-    """Write lightweight `viewer.html` (~16 KB) into `rss_root` that reads `index.csv` + per-lift CSVs."""
+    """Write lightweight `viewer.html` into `rss_root` with Tier -> Set -> Lift & Segment/Joint controls."""
     root = Path(rss_root)
     root.mkdir(parents=True, exist_ok=True)
     out_html = root / "viewer.html"
@@ -24,39 +24,64 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>WearLab RSS Master Viewer — All Lifts</title>
+  <title>WearLab RSS Master Viewer</title>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FCFCFD; color: #2E2E38; margin: 0; padding: 14px 18px; }}
-    .topbar {{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #EAEAF0; border-radius: 10px; padding: 10px 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); }}
-    .topbar h2 {{ margin: 0; font-size: 15.5px; font-weight: 600; }}
+    .topbar {{ display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; border: 1px solid #EAEAF0; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); }}
+    .row {{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }}
+    .topbar h2 {{ margin: 0; font-size: 15.5px; font-weight: 600; margin-right: 6px; }}
     label {{ font-size: 12.5px; font-weight: 600; color: #555; }}
-    select {{ font-size: 13px; padding: 5px 9px; border-radius: 7px; border: 1px solid #CFD4E2; background: #F8F9FC; color: #222; cursor: pointer; }}
+    select {{ font-size: 13px; padding: 5px 10px; border-radius: 7px; border: 1px solid #CFD4E2; background: #F8F9FC; color: #222; cursor: pointer; }}
     .badge {{ font-size: 12px; color: #666; margin-left: auto; }}
     .card {{ background: #FFFFFF; border: 1px solid #EAEAF0; border-radius: 10px; padding: 10px; }}
     #plot {{ width: 100%; }}
     #status {{ font-size: 12.5px; color: #555; padding: 4px 2px 8px; }}
+    .warn {{ background: #FFF7ED; border: 1px solid #FDBA74; color: #9A3412; padding: 8px 12px; border-radius: 8px; font-size: 13px; display: none; margin-bottom: 10px; }}
   </style>
 </head>
 <body>
+  <div id="fileWarn" class="warn">
+    Opened via <code>file://</code> — browsers block reading CSV files from disk directly. Launch via: <code>python3 scripts/view_rss.py</code>
+  </div>
   <div class="topbar">
-    <h2>WearLab RSS Master Viewer</h2>
-    <label>Tier:</label>
-    <select id="tierSelect"><option value="all">All Tiers</option><option value="1">Tier 1</option><option value="2">Tier 2</option><option value="3">Tier 3</option></select>
-    <label>Lift Folder:</label>
-    <select id="liftSelect" style="min-width:250px;"></select>
-    <label>Segment / Joint:</label>
-    <select id="pairSelect" style="min-width:240px;"></select>
-    <label><input type="checkbox" id="showRaw" /> Raw Accel &amp; Gyro (6 plots)</label>
-    <label><input type="checkbox" id="showSD" checked /> ±1 SD</label>
-    <label><input type="checkbox" id="syncY" checked /> Sync L/R Y</label>
-    <span class="badge" id="metaBadge">Loading index.csv…</span>
+    <div class="row">
+      <h2>WearLab RSS Master Viewer</h2>
+      <label>Tier:</label>
+      <select id="tierSelect">
+        <option value="all">All Tiers</option>
+        <option value="1">Tier 1</option>
+        <option value="2">Tier 2</option>
+        <option value="3">Tier 3</option>
+      </select>
+      <label>Set:</label>
+      <select id="setSelect" style="min-width:240px;"></select>
+      <label>Lift:</label>
+      <select id="liftSelect" style="min-width:110px;"></select>
+      <span class="badge" id="metaBadge">Loading index.csv…</span>
+    </div>
+    <div class="row">
+      <label>Type:</label>
+      <select id="kindSelect">
+        <option value="segment">Segment</option>
+        <option value="joint">Joint</option>
+      </select>
+      <label>Select:</label>
+      <select id="pairSelect" style="min-width:250px;"></select>
+      <label><input type="checkbox" id="showRaw" /> Raw Accel &amp; Gyro (6 plots)</label>
+      <label><input type="checkbox" id="showSD" checked /> ±1 SD</label>
+      <label><input type="checkbox" id="syncY" checked /> Sync L/R Y</label>
+    </div>
   </div>
   <div class="card">
     <div id="status"></div>
     <div id="plot"></div>
   </div>
   <script>
+    if (window.location.protocol === "file:") {{
+      document.getElementById("fileWarn").style.display = "block";
+    }}
+
     const SEGMENT_PAIRS = {json.dumps(SEGMENT_PAIRS)};
     const JOINT_PAIRS = {json.dumps(JOINT_PAIRS)};
     const SEGMENT_TO_SENSOR = {json.dumps(SEGMENT_TO_SENSOR)};
@@ -76,34 +101,60 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
     }}
 
     const tierSel = document.getElementById("tierSelect");
+    const setSel = document.getElementById("setSelect");
     const liftSel = document.getElementById("liftSelect");
+    const kindSel = document.getElementById("kindSelect");
     const pairSel = document.getElementById("pairSelect");
     const statusEl = document.getElementById("status");
     const metaBadge = document.getElementById("metaBadge");
 
-    // Populate Segment / Joint dropdown
-    const ogSeg = document.createElement("optgroup"); ogSeg.label = "Segments (Left vs. Right)";
-    SEGMENT_PAIRS.forEach(([key, label]) => {{ const o = document.createElement("option"); o.value = key; o.textContent = label; ogSeg.appendChild(o); }});
-    const ogJnt = document.createElement("optgroup"); ogJnt.label = "Joints (Left vs. Right)";
-    JOINT_PAIRS.forEach(([key, label]) => {{ const o = document.createElement("option"); o.value = key; o.textContent = label; ogJnt.appendChild(o); }});
-    pairSel.appendChild(ogSeg); pairSel.appendChild(ogJnt);
-    pairSel.value = "seg::hip_to_knee";
-
     let INDEX_ROWS = [];
     const CACHE = {{}};
 
-    function populateLifts() {{
+    function populatePairs() {{
+      const list = kindSel.value === "joint" ? JOINT_PAIRS : SEGMENT_PAIRS;
+      pairSel.innerHTML = "";
+      list.forEach(([key, label]) => {{
+        const o = document.createElement("option");
+        o.value = key;
+        o.textContent = label;
+        pairSel.appendChild(o);
+      }});
+    }}
+
+    function filteredRows() {{
       const tFilter = tierSel.value;
-      const filtered = tFilter === "all" ? INDEX_ROWS : INDEX_ROWS.filter(r => String(r.tier) === tFilter);
+      return tFilter === "all" ? INDEX_ROWS : INDEX_ROWS.filter(r => String(r.tier) === tFilter);
+    }}
+
+    function populateSets() {{
+      const rows = filteredRows();
+      const bySet = new Map();
+      rows.forEach(r => {{
+        if (!bySet.has(r.set_id)) bySet.set(r.set_id, r);
+      }});
+      setSel.innerHTML = "";
+      bySet.forEach((r, sid) => {{
+        const o = document.createElement("option");
+        o.value = sid;
+        o.textContent = `${{sid}} — ${{r.name || r.participant_id}} (T${{r.tier}}, ${{r.load_kg}}kg)`;
+        setSel.appendChild(o);
+      }});
+      metaBadge.textContent = `${{bySet.size}} set(s) · ${{rows.length}} lift(s)`;
+      populateLifts();
+    }}
+
+    function populateLifts() {{
+      const sid = setSel.value;
+      const rows = filteredRows().filter(r => r.set_id === sid).sort((a, b) => Number(a.lift_id) - Number(b.lift_id));
       liftSel.innerHTML = "";
-      filtered.forEach(r => {{
+      rows.forEach(r => {{
         const o = document.createElement("option");
         o.value = r.folder;
-        o.textContent = `${{r.folder}} — ${{r.name || r.participant_id}} (T${{r.tier}}, ${{r.load_kg}}kg, ${{r.duration_s}}s)`;
+        o.textContent = `Lift ${{String(r.lift_id).padStart(2, "0")}} (${{r.duration_s}}s)`;
         liftSel.appendChild(o);
       }});
-      metaBadge.textContent = `${{filtered.length}} lift(s) available`;
-      if (filtered.length) loadAndRender();
+      if (rows.length) loadAndRender();
       else {{ statusEl.textContent = "No lifts in this tier yet."; Plotly.purge("plot"); }}
     }}
 
@@ -116,12 +167,7 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
         fetch(`./${{folder}}/raw_imu.csv`).then(r => r.text()),
         fetch(`./${{folder}}/phase_markers.csv`).then(r => r.text()),
       ]);
-      const data = {{
-        jr: parseCSV(jrTxt),
-        sm: parseCSV(smTxt),
-        raw: parseCSV(rawTxt),
-        pm: parseCSV(pmTxt),
-      }};
+      const data = {{ jr: parseCSV(jrTxt), sm: parseCSV(smTxt), raw: parseCSV(rawTxt), pm: parseCSV(pmTxt) }};
       CACHE[folder] = data;
       return data;
     }}
@@ -210,9 +256,8 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
       const T = colNums(data.jr, "time_seconds");
       const markers = data.pm.map(r => ({{ marker: r.marker_name, t_s: Number(r.local_time_s), sd_s: Number(r.sd_ms || 0) / 1000 }}));
 
-      const key = pairSel.value;
-      const isJoint = key.startsWith("joint::");
-      const spec = (isJoint ? JOINT_PAIRS : SEGMENT_PAIRS).find(x => x[0] === key);
+      const isJoint = kindSel.value === "joint";
+      const spec = (isJoint ? JOINT_PAIRS : SEGMENT_PAIRS).find(x => x[0] === pairSel.value);
       const left = buildSide(data, isJoint, spec[2]);
       const right = buildSide(data, isJoint, spec[3]);
 
@@ -275,8 +320,11 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
       Plotly.react("plot", traces, layout, {{ responsive: true }});
     }}
 
-    tierSel.addEventListener("change", populateLifts);
+    populatePairs();
+    tierSel.addEventListener("change", populateSets);
+    setSel.addEventListener("change", populateLifts);
     liftSel.addEventListener("change", loadAndRender);
+    kindSel.addEventListener("change", () => {{ populatePairs(); loadAndRender(); }});
     pairSel.addEventListener("change", loadAndRender);
     document.getElementById("showRaw").addEventListener("change", loadAndRender);
     document.getElementById("showSD").addEventListener("change", loadAndRender);
@@ -284,9 +332,9 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
 
     fetch("./index.csv").then(r => r.text()).then(txt => {{
       INDEX_ROWS = parseCSV(txt);
-      populateLifts();
-    }}).catch(err => {{
-      statusEl.textContent = "Run `python3 scripts/view_rss.py` to serve dataset/rss/ over localhost (browsers block fetch() on file://).";
+      populateSets();
+    }}).catch(() => {{
+      statusEl.textContent = "Launch via `python3 scripts/view_rss.py` so the browser can read CSV files over localhost.";
     }});
   </script>
 </body>
