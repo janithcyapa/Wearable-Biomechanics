@@ -76,18 +76,19 @@ def main() -> None:
     p.add_argument("--buffer-ms", type=float, default=500.0, help="Front & back buffer in ms (default: 500)")
     p.add_argument("--epochs", type=int, default=250, help="RSS optimization epochs (default: 250)")
     p.add_argument("--device", choices=["cpu", "auto", "cuda"], default="cpu")
+    p.add_argument("--data-dir", default="dataset", help="Dataset root folder (default: dataset)")
     p.add_argument("--rss-dir", default="dataset/rss", help="Output folder (default: dataset/rss)")
     p.add_argument("--force", action="store_true", help="Re-run lifts even if folder already exists")
     args = p.parse_args()
 
-    bundle = wl.data.load_metadata()
+    bundle = wl.data.load_metadata(args.data_dir)
     rss_root = Path(args.rss_dir)
     rss_root.mkdir(parents=True, exist_ok=True)
 
     if args.set_id:
         target_sets = [args.set_id]
     elif args.tier:
-        target_sets = wl.data.list_sets(tier=args.tier)["set_id"].tolist()
+        target_sets = wl.data.list_sets(data_dir=args.data_dir, tier=args.tier)["set_id"].tolist()
     else:
         target_sets = bundle.sets["set_id"].tolist()
 
@@ -123,7 +124,7 @@ def main() -> None:
 
         if sid not in rec_cache:
             rec_cache.clear()
-            rec_cache[sid] = wl.data.load_set(sid)
+            rec_cache[sid] = wl.data.load_set(sid, data_dir=args.data_dir)
 
         t0 = time.time()
         try:
@@ -133,6 +134,7 @@ def main() -> None:
                 out_dir,
                 bundle=bundle,
                 rec=rec_cache[sid],
+                data_dir=args.data_dir,
                 start_marker=args.start_marker,
                 end_marker=args.end_marker,
                 pad_mode=args.pad_mode,
