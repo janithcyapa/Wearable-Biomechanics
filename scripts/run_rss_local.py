@@ -108,7 +108,8 @@ def main() -> None:
         for lid in sel:
             jobs.append((sid, lid))
 
-    print(f"Local RSS Batch | Sets: {len(target_sets)} | Lifts: {len(jobs)} | Epochs: {args.epochs} | Output: {rss_root}/")
+    print(f"Local RSS Batch | Sets: {len(target_sets)} | Lifts: {len(jobs)} | Epochs: {args.epochs} | Output: {rss_root}/", flush=True)
+    wl.visualize.build_master_viewer(rss_root)
     t_start_all = time.time()
     rec_cache: dict[str, wl.data.SetRecording] = {}
     done = skipped = failed = 0
@@ -141,10 +142,11 @@ def main() -> None:
             )
             dt = time.time() - t0
             done += 1
-            print(f"[{j_idx:3d}/{len(jobs)}] {folder} OK ({dt:.1f}s)")
+            rebuild_index(rss_root)
+            print(f"[{j_idx:3d}/{len(jobs)}] {folder} OK ({dt:.1f}s)", flush=True)
         except Exception as exc:
             failed += 1
-            print(f"[{j_idx:3d}/{len(jobs)}] {folder} FAILED: {exc}")
+            print(f"[{j_idx:3d}/{len(jobs)}] {folder} FAILED: {exc}", flush=True)
 
     idx_path = rebuild_index(rss_root)
     viewer_path = wl.visualize.build_master_viewer(rss_root)
