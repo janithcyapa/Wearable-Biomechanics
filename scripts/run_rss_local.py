@@ -101,7 +101,7 @@ def main() -> None:
     p.add_argument("--buffer-ms", type=float, default=500.0, help="Front & back buffer in ms (default: 500)")
     p.add_argument("--epochs", type=int, default=250, help="RSS optimization epochs (default: 250)")
     p.add_argument("--device", choices=["cpu", "auto", "cuda"], default="cpu")
-    p.add_argument("--workers", type=int, default=1, help="Parallel worker processes (e.g. 4 locally, 6-8 on Colab)")
+    p.add_argument("--workers", default="auto", help="Parallel workers: 'auto' (max for hardware) or integer (e.g. 8)")
     p.add_argument("--data-dir", default="dataset", help="Dataset root folder (default: dataset)")
     p.add_argument("--rss-dir", default="dataset/rss", help="Output folder (default: dataset/rss)")
     p.add_argument("--force", action="store_true", help="Re-run lifts even if folder already exists")
@@ -157,7 +157,15 @@ def main() -> None:
                 }
             )
 
-    workers = max(1, int(args.workers))
+    if str(args.workers).lower() == "auto":
+        n_cpu = os.cpu_count() or 2
+        if args.device in ("cuda", "auto") and torch.cuda.is_available():
+            vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+            workers = max(1, min(n_cpu, int(vram_gb // 0.8)))
+        else:
+            workers = max(1, n_cpu)
+    else:
+        workers = max(1, int(args.workers))
     print(
         f"Local RSS Batch | Sets: {len(target_sets)} | Total Lifts: {total_jobs} | "
         f"Pending: {len(pending)} (Skipped: {skipped}) | Workers: {workers} | Device: {args.device} | Epochs: {args.epochs}",
