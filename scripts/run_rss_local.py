@@ -5,34 +5,36 @@ Saves each processed lift as a minimal 7-file CSV+JSON bundle at:
   dataset/rss/<set_id>_lift_<lift_id:02d>/
 and keeps `dataset/rss/index.csv` + `dataset/rss/viewer.html` updated automatically.
 
+Supports `--workers N` multiprocessing for massive speedup on multi-core CPUs and Colab GPUs
+(each tiny 3xN RSS job uses ~0.3 GB VRAM, so 6-8 parallel workers saturate the machine cleanly).
+
 Examples:
   # Single lift
   python3 scripts/run_rss_local.py --set set_0016 --lifts 1
 
-  # All lifts in one set
-  python3 scripts/run_rss_local.py --set set_0016
-
-  # Batch: all Tier 1 lifts (86 lifts)
-  python3 scripts/run_rss_local.py --tier 1
-
-  # Batch: ALL available lifts across all 54 sets (246 lifts)
-  python3 scripts/run_rss_local.py --all
+  # Parallel batch on Colab / multi-core machine (recommended!)
+  python3 scripts/run_rss_local.py --all --workers 8 --device cpu
+  python3 scripts/run_rss_local.py --all --workers 6 --device cuda --data-dir "$DATA_DIR" --rss-dir "$RSS_OUT_DIR"
 """
 
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import json
+import multiprocessing as mp
+import os
 import time
 from pathlib import Path
 
 import pandas as pd
+import torch
 
 import wearlab as wl
 
 
 def rebuild_index(rss_root: Path) -> Path:
-    """Scan all `dataset/rss/*/metadata.json` folders and write `dataset/rss/index.csv`."""
+    """Scan all `<rss_root>/*/metadata.json` folders and write `<rss_root>/index.csv`."""
     rows = []
     for d in sorted(rss_root.iterdir()):
         meta_fp = d / "metadata.json"
@@ -62,6 +64,29 @@ def rebuild_index(rss_root: Path) -> Path:
     return idx_path
 
 
+def _worker_run_lift(task: dict) -> tuple[str, bool, float, str]:
+    """Process one lift inside a worker process with 1 CPU thread to avoid thread contention."""
+    torch.set_num_threads(1)
+    folder = task["folder"]
+    t0 = time.time()
+    try:
+        wl.rss.run_rss_for_lift(
+            task["set_id"],
+            task["lift_id"],
+            task["out_dir"],
+            data_dir=task["data_dir"],
+            start_marker=task["start_marker"],
+            end_marker=task["end_marker"],
+            pad_mode=task["pad_mode"],
+            buffer_ms=task["buffer_ms"],
+            epochs=task["epochs"],
+            device=task["device"],
+        )
+        return folder, True, time.time() - t0, ""
+    except Exception as exc:
+        return folder, False, time.time() - t0, str(exc)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Run local zero-SSA RSS lift-by-lift and save to dataset/rss/.")
     scope = p.add_mutually_exclusive_group(required=True)
@@ -76,6 +101,7 @@ def main() -> None:
     p.add_argument("--buffer-ms", type=float, default=500.0, help="Front & back buffer in ms (default: 500)")
     p.add_argument("--epochs", type=int, default=250, help="RSS optimization epochs (default: 250)")
     p.add_argument("--device", choices=["cpu", "auto", "cuda"], default="cpu")
+    p.add_argument("--workers", type=int, default=1, help="Parallel worker processes (e.g. 4 locally, 6-8 on Colab)")
     p.add_argument("--data-dir", default="dataset", help="Dataset root folder (default: dataset)")
     p.add_argument("--rss-dir", default="dataset/rss", help="Output folder (default: dataset/rss)")
     p.add_argument("--force", action="store_true", help="Re-run lifts even if folder already exists")
@@ -92,8 +118,10 @@ def main() -> None:
     else:
         target_sets = bundle.sets["set_id"].tolist()
 
-    # Build complete lift job list
-    jobs: list[tuple[str, int]] = []
+    pending: list[dict] = []
+    skipped = 0
+    total_jobs = 0
+
     for sid in target_sets:
         pms = bundle.phase_markers[bundle.phase_markers["set_id"] == sid]
         piv = pms.pivot_table(index="lift_id", columns="marker_name", values="imu_idx", aggfunc="first")
@@ -107,55 +135,92 @@ def main() -> None:
         ]
         sel = wl.data.parse_lifts_arg(args.lifts, avail) if (args.set_id and args.lifts) else avail
         for lid in sel:
-            jobs.append((sid, lid))
+            total_jobs += 1
+            folder = f"{sid}_lift_{lid:02d}"
+            out_dir = rss_root / folder
+            if not args.force and (out_dir / "metadata.json").exists():
+                skipped += 1
+                continue
+            pending.append(
+                {
+                    "folder": folder,
+                    "set_id": sid,
+                    "lift_id": lid,
+                    "out_dir": str(out_dir),
+                    "data_dir": str(args.data_dir),
+                    "start_marker": args.start_marker,
+                    "end_marker": args.end_marker,
+                    "pad_mode": args.pad_mode,
+                    "buffer_ms": args.buffer_ms,
+                    "epochs": args.epochs,
+                    "device": args.device,
+                }
+            )
 
-    print(f"Local RSS Batch | Sets: {len(target_sets)} | Lifts: {len(jobs)} | Epochs: {args.epochs} | Output: {rss_root}/", flush=True)
+    workers = max(1, int(args.workers))
+    print(
+        f"Local RSS Batch | Sets: {len(target_sets)} | Total Lifts: {total_jobs} | "
+        f"Pending: {len(pending)} (Skipped: {skipped}) | Workers: {workers} | Device: {args.device} | Epochs: {args.epochs}",
+        flush=True,
+    )
     wl.visualize.build_master_viewer(rss_root)
     t_start_all = time.time()
-    rec_cache: dict[str, wl.data.SetRecording] = {}
-    done = skipped = failed = 0
+    done = failed = 0
 
-    for j_idx, (sid, lid) in enumerate(jobs, start=1):
-        folder = f"{sid}_lift_{lid:02d}"
-        out_dir = rss_root / folder
-        if not args.force and (out_dir / "metadata.json").exists():
-            skipped += 1
-            continue
-
-        if sid not in rec_cache:
-            rec_cache.clear()
-            rec_cache[sid] = wl.data.load_set(sid, data_dir=args.data_dir)
-
-        t0 = time.time()
-        try:
-            wl.rss.run_rss_for_lift(
-                sid,
-                lid,
-                out_dir,
-                bundle=bundle,
-                rec=rec_cache[sid],
-                data_dir=args.data_dir,
-                start_marker=args.start_marker,
-                end_marker=args.end_marker,
-                pad_mode=args.pad_mode,
-                buffer_ms=args.buffer_ms,
-                epochs=args.epochs,
-                device=args.device,
-            )
-            dt = time.time() - t0
-            done += 1
-            rebuild_index(rss_root)
-            print(f"[{j_idx:3d}/{len(jobs)}] {folder} OK ({dt:.1f}s)", flush=True)
-        except Exception as exc:
-            failed += 1
-            print(f"[{j_idx:3d}/{len(jobs)}] {folder} FAILED: {exc}", flush=True)
+    if workers == 1:
+        rec_cache: dict[str, wl.data.SetRecording] = {}
+        for idx, task in enumerate(pending, start=1):
+            sid = task["set_id"]
+            if sid not in rec_cache:
+                rec_cache.clear()
+                rec_cache[sid] = wl.data.load_set(sid, data_dir=args.data_dir)
+            t0 = time.time()
+            try:
+                wl.rss.run_rss_for_lift(
+                    sid,
+                    task["lift_id"],
+                    task["out_dir"],
+                    bundle=bundle,
+                    rec=rec_cache[sid],
+                    data_dir=args.data_dir,
+                    start_marker=args.start_marker,
+                    end_marker=args.end_marker,
+                    pad_mode=args.pad_mode,
+                    buffer_ms=args.buffer_ms,
+                    epochs=args.epochs,
+                    device=args.device,
+                )
+                done += 1
+                rebuild_index(rss_root)
+                print(f"[{skipped + idx:3d}/{total_jobs}] {task['folder']} OK ({time.time() - t0:.1f}s)", flush=True)
+            except Exception as exc:
+                failed += 1
+                print(f"[{skipped + idx:3d}/{total_jobs}] {task['folder']} FAILED: {exc}", flush=True)
+    else:
+        # Use 'spawn' so CUDA contexts initialize cleanly in each worker process
+        ctx = mp.get_context("spawn")
+        os.environ["OMP_NUM_THREADS"] = "1"
+        os.environ["MKL_NUM_THREADS"] = "1"
+        completed_count = 0
+        with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as ex:
+            futures = [ex.submit(_worker_run_lift, t) for t in pending]
+            for fut in as_completed(futures):
+                completed_count += 1
+                folder, ok, dt, err = fut.result()
+                if ok:
+                    done += 1
+                    rebuild_index(rss_root)
+                    print(f"[{skipped + completed_count:3d}/{total_jobs}] {folder} OK ({dt:.1f}s)", flush=True)
+                else:
+                    failed += 1
+                    print(f"[{skipped + completed_count:3d}/{total_jobs}] {folder} FAILED: {err}", flush=True)
 
     idx_path = rebuild_index(rss_root)
     viewer_path = wl.visualize.build_master_viewer(rss_root)
     elapsed = time.time() - t_start_all
-    print(f"\nFinished in {elapsed:.1f}s | done={done} skipped={skipped} failed={failed}")
-    print(f"Index  -> {idx_path}")
-    print(f"Viewer -> {viewer_path}  (launch with: python3 scripts/view_rss.py)")
+    print(f"\nFinished in {elapsed:.1f}s | done={done} skipped={skipped} failed={failed}", flush=True)
+    print(f"Index  -> {idx_path}", flush=True)
+    print(f"Viewer -> {viewer_path}  (launch with: python3 scripts/view_rss.py)", flush=True)
 
 
 if __name__ == "__main__":
