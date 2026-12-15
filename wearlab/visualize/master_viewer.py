@@ -330,7 +330,7 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
     document.getElementById("showSD").addEventListener("change", loadAndRender);
     document.getElementById("syncY").addEventListener("change", loadAndRender);
 
-    fetch("./index.csv").then(r => r.text()).then(txt => {{
+    fetch("./index.csv?v=" + Date.now(), {{ cache: "no-store" }}).then(r => r.text()).then(txt => {{
       INDEX_ROWS = parseCSV(txt);
       populateSets();
     }}).catch(() => {{
