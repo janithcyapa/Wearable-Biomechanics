@@ -22,3 +22,6 @@ dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 include = ["wearlab*"]
+
+[tool.setuptools.package-data]
+"wearlab.rss" = ["profiles.json"]

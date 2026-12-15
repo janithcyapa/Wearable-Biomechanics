@@ -9,6 +9,8 @@ dist/
 sandbox/*.html
 sandbox/exports/
 sandbox/src/
+sandbox/backend/
+sandbox/RSS/
 .venv/
 venv/
 

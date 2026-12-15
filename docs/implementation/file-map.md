@@ -15,8 +15,12 @@
 | `wearlab/data/orbix.py` | OrbiX 157-col CSV exporter, lift/phase parsers & marker boundary padding | `build_orbix_column_map()`, `export_slice_to_orbix_csv()`, `compute_pad_samples()` | [wearlab.md](./wearlab.md) |
 | `wearlab/data/bundle.py` | Build & reload minimal 7-file CSV+JSON clean RSS bundles | `CleanBundle`, `build_clean_bundle()`, `load_clean_bundle()`, `list_bundles()` | [wearlab.md](./wearlab.md) |
 | `wearlab/external/rss/client.py` | Headless REST API client for RSS backend (`upload_and_queue`, `poll_run`, `download_export_zip`) | `RSSClient`, `DEFAULT_RSS_CONFIG` | [rss-backend-api.md](../design/rss-backend-api.md) |
-| `wearlab/visualize/rss_plots.py` | Interactive pastel Left vs. Right Joint & Segment Mode HTML plotter with phase markers | `plot_bundle_timeseries()` | [wearlab.md](./wearlab.md) |
-| `scripts/run_rss.py` | Interactive lift-by-lift RSS pipeline → `dataset/rss/<set_id>_L<n>/` + `plot.html` | `python3 scripts/run_rss.py` | [rss-backend-api.md](../design/rss-backend-api.md) |
+| `wearlab/rss/engine.py` | Local zero-SSA/TE/Poincaré RSS solver (`rss-human-v2` + `rss-x-up-v1`) integrated into `wearlab` | `run_rss_on_slice()`, `run_rss_for_lift()`, `load_builtin_profiles()` | [wearlab.md](./wearlab.md) |
+| `wearlab/visualize/rss_plots.py` | Interactive pastel Left vs. Right Joint & Segment Mode HTML plotter with 6-plot raw Accel/Gyro toggle | `plot_bundle_timeseries()` | [wearlab.md](./wearlab.md) |
+| `wearlab/visualize/master_viewer.py` | Single lightweight Master HTML viewer (`dataset/rss/viewer.html`) for browsing all lifts on demand | `build_master_viewer()` | [wearlab.md](./wearlab.md) |
+| `scripts/run_rss.py` | Interactive server-based lift-by-lift RSS pipeline | `python3 scripts/run_rss.py` | [rss-backend-api.md](../design/rss-backend-api.md) |
+| `scripts/run_rss_local.py` | Local lift-by-lift & `--all` / `--tier` batch RSS runner → `dataset/rss/<set_id>_lift_<nn>/` + `index.csv` + `viewer.html` | `python3 scripts/run_rss_local.py --all` | [wearlab.md](./wearlab.md) |
+| `scripts/view_rss.py` | Local HTTP launcher for `dataset/rss/viewer.html` Master Viewer | `python3 scripts/view_rss.py` | [wearlab.md](./wearlab.md) |
 | `wearlab/imu/kinematics.py` | General IMU magnitudes, demeaning, z-scoring, NaN interp | `vector_magnitude()`, `demean_channels()`, `zscore_channels()` | [wearlab.md](./wearlab.md) |
 | `wearlab/biomech/lifts.py` | Clean & Jerk lift slicing, phase segmentation, time resampling | `extract_lifts()`, `extract_phase_segments()`, `resample_segment()` | [wearlab.md](./wearlab.md) |
 | `wearlab/signals/spectral.py` | Exact PCA, effective rank, subspace similarity, Hankel SSA | `pca_cov()`, `effective_rank()`, `subspace_similarity()`, `ssa_decompose()` | [wearlab.md](./wearlab.md) |

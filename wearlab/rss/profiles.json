@@ -1,0 +1,856 @@
+{
+  "mapping_profile": {
+    "id": "rss-human-v2",
+    "name": "RSS human 18-segment",
+    "version": 2,
+    "payload": {
+      "schema_version": 1,
+      "sample_rate_hz": 100.0,
+      "gyro_unit": "deg/s",
+      "accel_unit": "m/s^2",
+      "timestamp_kind": "sample_counter",
+      "header_variants": [
+        "deviceN_IMUk",
+        "Device_N_IMUk",
+        "OrbiX-Node-N_IMUk"
+      ],
+      "segments": {
+        "pelvis_to_lower_spine": {
+          "sensor_prefix": "device5_IMU3",
+          "backup_sensor_prefixes": [],
+          "side": "midline",
+          "channels": {
+            "AX": "device5_IMU3_AX",
+            "AY": "device5_IMU3_AY",
+            "AZ": "device5_IMU3_AZ",
+            "GX": "device5_IMU3_GX",
+            "GY": "device5_IMU3_GY",
+            "GZ": "device5_IMU3_GZ"
+          }
+        },
+        "mid_to_upper_spine": {
+          "sensor_prefix": "device9_IMU3",
+          "backup_sensor_prefixes": [],
+          "side": "midline",
+          "channels": {
+            "AX": "device9_IMU3_AX",
+            "AY": "device9_IMU3_AY",
+            "AZ": "device9_IMU3_AZ",
+            "GX": "device9_IMU3_GX",
+            "GY": "device9_IMU3_GY",
+            "GZ": "device9_IMU3_GZ"
+          }
+        },
+        "neck_to_right_shoulder": {
+          "sensor_prefix": "device9_IMU2",
+          "backup_sensor_prefixes": [],
+          "side": "right",
+          "channels": {
+            "AX": "device9_IMU2_AX",
+            "AY": "device9_IMU2_AY",
+            "AZ": "device9_IMU2_AZ",
+            "GX": "device9_IMU2_GX",
+            "GY": "device9_IMU2_GY",
+            "GZ": "device9_IMU2_GZ"
+          }
+        },
+        "neck_to_left_shoulder": {
+          "sensor_prefix": "device9_IMU1",
+          "backup_sensor_prefixes": [],
+          "side": "left",
+          "channels": {
+            "AX": "device9_IMU1_AX",
+            "AY": "device9_IMU1_AY",
+            "AZ": "device9_IMU1_AZ",
+            "GX": "device9_IMU1_GX",
+            "GY": "device9_IMU1_GY",
+            "GZ": "device9_IMU1_GZ"
+          }
+        },
+        "right_shoulder_to_elbow": {
+          "sensor_prefix": "device2_IMU2",
+          "backup_sensor_prefixes": [
+            "device2_IMU1"
+          ],
+          "side": "right",
+          "channels": {
+            "AX": "device2_IMU2_AX",
+            "AY": "device2_IMU2_AY",
+            "AZ": "device2_IMU2_AZ",
+            "GX": "device2_IMU2_GX",
+            "GY": "device2_IMU2_GY",
+            "GZ": "device2_IMU2_GZ"
+          }
+        },
+        "right_elbow_to_wrist": {
+          "sensor_prefix": "device6_IMU3",
+          "backup_sensor_prefixes": [
+            "device6_IMU2"
+          ],
+          "side": "right",
+          "channels": {
+            "AX": "device6_IMU3_AX",
+            "AY": "device6_IMU3_AY",
+            "AZ": "device6_IMU3_AZ",
+            "GX": "device6_IMU3_GX",
+            "GY": "device6_IMU3_GY",
+            "GZ": "device6_IMU3_GZ"
+          }
+        },
+        "right_wrist_to_hand": {
+          "sensor_prefix": "device6_IMU1",
+          "backup_sensor_prefixes": [],
+          "side": "right",
+          "channels": {
+            "AX": "device6_IMU1_AX",
+            "AY": "device6_IMU1_AY",
+            "AZ": "device6_IMU1_AZ",
+            "GX": "device6_IMU1_GX",
+            "GY": "device6_IMU1_GY",
+            "GZ": "device6_IMU1_GZ"
+          }
+        },
+        "left_shoulder_to_elbow": {
+          "sensor_prefix": "device4_IMU2",
+          "backup_sensor_prefixes": [
+            "device4_IMU1"
+          ],
+          "side": "left",
+          "channels": {
+            "AX": "device4_IMU2_AX",
+            "AY": "device4_IMU2_AY",
+            "AZ": "device4_IMU2_AZ",
+            "GX": "device4_IMU2_GX",
+            "GY": "device4_IMU2_GY",
+            "GZ": "device4_IMU2_GZ"
+          }
+        },
+        "left_elbow_to_wrist": {
+          "sensor_prefix": "device7_IMU3",
+          "backup_sensor_prefixes": [
+            "device7_IMU2"
+          ],
+          "side": "left",
+          "channels": {
+            "AX": "device7_IMU3_AX",
+            "AY": "device7_IMU3_AY",
+            "AZ": "device7_IMU3_AZ",
+            "GX": "device7_IMU3_GX",
+            "GY": "device7_IMU3_GY",
+            "GZ": "device7_IMU3_GZ"
+          }
+        },
+        "left_wrist_to_hand": {
+          "sensor_prefix": "device7_IMU1",
+          "backup_sensor_prefixes": [],
+          "side": "left",
+          "channels": {
+            "AX": "device7_IMU1_AX",
+            "AY": "device7_IMU1_AY",
+            "AZ": "device7_IMU1_AZ",
+            "GX": "device7_IMU1_GX",
+            "GY": "device7_IMU1_GY",
+            "GZ": "device7_IMU1_GZ"
+          }
+        },
+        "pelvis_to_right_hip": {
+          "sensor_prefix": "device5_IMU2",
+          "backup_sensor_prefixes": [],
+          "side": "right",
+          "channels": {
+            "AX": "device5_IMU2_AX",
+            "AY": "device5_IMU2_AY",
+            "AZ": "device5_IMU2_AZ",
+            "GX": "device5_IMU2_GX",
+            "GY": "device5_IMU2_GY",
+            "GZ": "device5_IMU2_GZ"
+          }
+        },
+        "right_hip_to_knee": {
+          "sensor_prefix": "device1_IMU2",
+          "backup_sensor_prefixes": [
+            "device1_IMU1"
+          ],
+          "side": "right",
+          "channels": {
+            "AX": "device1_IMU2_AX",
+            "AY": "device1_IMU2_AY",
+            "AZ": "device1_IMU2_AZ",
+            "GX": "device1_IMU2_GX",
+            "GY": "device1_IMU2_GY",
+            "GZ": "device1_IMU2_GZ"
+          }
+        },
+        "right_knee_to_ankle": {
+          "sensor_prefix": "device10_IMU3",
+          "backup_sensor_prefixes": [
+            "device10_IMU2"
+          ],
+          "side": "right",
+          "channels": {
+            "AX": "device10_IMU3_AX",
+            "AY": "device10_IMU3_AY",
+            "AZ": "device10_IMU3_AZ",
+            "GX": "device10_IMU3_GX",
+            "GY": "device10_IMU3_GY",
+            "GZ": "device10_IMU3_GZ"
+          }
+        },
+        "right_ankle_to_foot": {
+          "sensor_prefix": "device10_IMU1",
+          "backup_sensor_prefixes": [],
+          "side": "right",
+          "channels": {
+            "AX": "device10_IMU1_AX",
+            "AY": "device10_IMU1_AY",
+            "AZ": "device10_IMU1_AZ",
+            "GX": "device10_IMU1_GX",
+            "GY": "device10_IMU1_GY",
+            "GZ": "device10_IMU1_GZ"
+          }
+        },
+        "pelvis_to_left_hip": {
+          "sensor_prefix": "device5_IMU1",
+          "backup_sensor_prefixes": [],
+          "side": "left",
+          "channels": {
+            "AX": "device5_IMU1_AX",
+            "AY": "device5_IMU1_AY",
+            "AZ": "device5_IMU1_AZ",
+            "GX": "device5_IMU1_GX",
+            "GY": "device5_IMU1_GY",
+            "GZ": "device5_IMU1_GZ"
+          }
+        },
+        "left_hip_to_knee": {
+          "sensor_prefix": "device3_IMU2",
+          "backup_sensor_prefixes": [
+            "device3_IMU1"
+          ],
+          "side": "left",
+          "channels": {
+            "AX": "device3_IMU2_AX",
+            "AY": "device3_IMU2_AY",
+            "AZ": "device3_IMU2_AZ",
+            "GX": "device3_IMU2_GX",
+            "GY": "device3_IMU2_GY",
+            "GZ": "device3_IMU2_GZ"
+          }
+        },
+        "left_knee_to_ankle": {
+          "sensor_prefix": "device8_IMU3",
+          "backup_sensor_prefixes": [
+            "device8_IMU2"
+          ],
+          "side": "left",
+          "channels": {
+            "AX": "device8_IMU3_AX",
+            "AY": "device8_IMU3_AY",
+            "AZ": "device8_IMU3_AZ",
+            "GX": "device8_IMU3_GX",
+            "GY": "device8_IMU3_GY",
+            "GZ": "device8_IMU3_GZ"
+          }
+        },
+        "left_ankle_to_foot": {
+          "sensor_prefix": "device8_IMU1",
+          "backup_sensor_prefixes": [],
+          "side": "left",
+          "channels": {
+            "AX": "device8_IMU1_AX",
+            "AY": "device8_IMU1_AY",
+            "AZ": "device8_IMU1_AZ",
+            "GX": "device8_IMU1_GX",
+            "GY": "device8_IMU1_GY",
+            "GZ": "device8_IMU1_GZ"
+          }
+        }
+      },
+      "joints": {
+        "mid_back": {
+          "parent_segment": "pelvis_to_lower_spine",
+          "child_segment": "mid_to_upper_spine"
+        },
+        "right_shoulder": {
+          "parent_segment": "neck_to_right_shoulder",
+          "child_segment": "right_shoulder_to_elbow"
+        },
+        "right_elbow": {
+          "parent_segment": "right_shoulder_to_elbow",
+          "child_segment": "right_elbow_to_wrist"
+        },
+        "right_wrist": {
+          "parent_segment": "right_elbow_to_wrist",
+          "child_segment": "right_wrist_to_hand"
+        },
+        "left_shoulder": {
+          "parent_segment": "neck_to_left_shoulder",
+          "child_segment": "left_shoulder_to_elbow"
+        },
+        "left_elbow": {
+          "parent_segment": "left_shoulder_to_elbow",
+          "child_segment": "left_elbow_to_wrist"
+        },
+        "left_wrist": {
+          "parent_segment": "left_elbow_to_wrist",
+          "child_segment": "left_wrist_to_hand"
+        },
+        "right_hip": {
+          "parent_segment": "pelvis_to_right_hip",
+          "child_segment": "right_hip_to_knee"
+        },
+        "right_knee": {
+          "parent_segment": "right_hip_to_knee",
+          "child_segment": "right_knee_to_ankle"
+        },
+        "right_ankle": {
+          "parent_segment": "right_knee_to_ankle",
+          "child_segment": "right_ankle_to_foot"
+        },
+        "left_hip": {
+          "parent_segment": "pelvis_to_left_hip",
+          "child_segment": "left_hip_to_knee"
+        },
+        "left_knee": {
+          "parent_segment": "left_hip_to_knee",
+          "child_segment": "left_knee_to_ankle"
+        },
+        "left_ankle": {
+          "parent_segment": "left_knee_to_ankle",
+          "child_segment": "left_ankle_to_foot"
+        }
+      },
+      "joint_axes": {
+        "pelvis_to_lower_spine": {
+          "flexion_extension": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "mid_to_upper_spine": {
+          "flexion_extension": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "neck_to_right_shoulder": {
+          "flexion_extension": [
+            0.5547,
+            0.0,
+            0.8321
+          ],
+          "axial_rotation": [
+            0.8321,
+            0.0,
+            -0.5547
+          ],
+          "abduction_adduction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "neck_to_left_shoulder": {
+          "flexion_extension": [
+            -0.5547,
+            0.0,
+            0.8321
+          ],
+          "axial_rotation": [
+            -0.8321,
+            0.0,
+            -0.5547
+          ],
+          "abduction_adduction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "right_shoulder_to_elbow": {
+          "flexion_extension": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "right_elbow_to_wrist": {
+          "flexion_extension": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "right_wrist_to_hand": {
+          "flexion_extension": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "left_shoulder_to_elbow": {
+          "flexion_extension": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "left_elbow_to_wrist": {
+          "flexion_extension": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "left_wrist_to_hand": {
+          "flexion_extension": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "pelvis_to_right_hip": {
+          "flexion_extension": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "axial_rotation": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        "right_hip_to_knee": {
+          "flexion_extension": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "right_knee_to_ankle": {
+          "flexion_extension": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "right_ankle_to_foot": {
+          "flexion_extension": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "pelvis_to_left_hip": {
+          "flexion_extension": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "axial_rotation": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "left_hip_to_knee": {
+          "flexion_extension": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "left_knee_to_ankle": {
+          "flexion_extension": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "left_ankle_to_foot": {
+          "flexion_extension": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "axial_rotation": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "abduction_adduction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      },
+      "source_spec_schema_version": 3,
+      "source_spec_status": "draft_v0.4_sensor_mapping_corrected",
+      "source_placement": "Documents/Orbix_Sensor_Placement_FINAL.pdf"
+    }
+  },
+  "mounting_profile": {
+    "id": "rss-x-up-v1",
+    "name": "RSS mounting x_up",
+    "version": 1,
+    "payload": {
+      "schema_version": 1,
+      "axis_variant": "x_up",
+      "physical_verification": "unverified",
+      "quaternion_layout": "wxyz",
+      "rotation_direction": "sensor_to_segment_active",
+      "segments": {
+        "pelvis_to_lower_spine": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.5,
+            0.5,
+            -0.5,
+            0.5
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "back (owner: mid-body sensors on the back)"
+        },
+        "mid_to_upper_spine": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.5,
+            0.5,
+            -0.5,
+            0.5
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "back (owner: mid-body sensors on the back)"
+        },
+        "neck_to_right_shoulder": {
+          "sensor_to_segment_quaternion_wxyz": null,
+          "quality": "approximate_partial",
+          "partial_known": {
+            "z": "down (cohort data); conflicts with 'faced outward' if the sensor sits on top of the shoulder",
+            "x": null,
+            "y": null
+          },
+          "body_surface": null
+        },
+        "neck_to_left_shoulder": {
+          "sensor_to_segment_quaternion_wxyz": null,
+          "quality": "approximate_partial",
+          "partial_known": {
+            "z": "down (cohort data); conflicts with 'faced outward' if the sensor sits on top of the shoulder",
+            "x": null,
+            "y": null
+          },
+          "body_surface": null
+        },
+        "right_shoulder_to_elbow": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.0,
+            0.7071,
+            0.0,
+            0.7071
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "right_elbow_to_wrist": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.0,
+            0.7071,
+            0.0,
+            0.7071
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "right_wrist_to_hand": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.0,
+            0.7071,
+            0.0,
+            0.7071
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "left_shoulder_to_elbow": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.7071,
+            0.0,
+            -0.7071,
+            0.0
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "left_elbow_to_wrist": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.7071,
+            0.0,
+            -0.7071,
+            0.0
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "left_wrist_to_hand": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.7071,
+            0.0,
+            -0.7071,
+            0.0
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "pelvis_to_right_hip": {
+          "sensor_to_segment_quaternion_wxyz": null,
+          "quality": "approximate_partial",
+          "partial_known": {
+            "x": "down (cohort data); owner gave no surface for this sensor",
+            "y": null,
+            "z": null
+          },
+          "body_surface": null
+        },
+        "right_hip_to_knee": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.0,
+            0.7071,
+            0.0,
+            0.7071
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "right_knee_to_ankle": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.0,
+            0.7071,
+            0.0,
+            0.7071
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "right_ankle_to_foot": {
+          "sensor_to_segment_quaternion_wxyz": null,
+          "quality": "approximate_partial",
+          "partial_known": {
+            "owner": "z axis points to the ground, x axis points toward the leg",
+            "stance_flat_up_direction_in_sensor_frame_median": [
+              -0.31,
+              -0.5,
+              -0.63
+            ],
+            "note": "measured tilt differs from the idealised description; estimate per subject from flat-foot stance gravity"
+          },
+          "body_surface": null
+        },
+        "pelvis_to_left_hip": {
+          "sensor_to_segment_quaternion_wxyz": null,
+          "quality": "approximate_partial",
+          "partial_known": {
+            "x": "down (cohort data); owner gave no surface for this sensor",
+            "y": null,
+            "z": null
+          },
+          "body_surface": null
+        },
+        "left_hip_to_knee": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.7071,
+            0.0,
+            -0.7071,
+            0.0
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "left_knee_to_ankle": {
+          "sensor_to_segment_quaternion_wxyz": [
+            0.7071,
+            0.0,
+            -0.7071,
+            0.0
+          ],
+          "quality": "derived_x_up_unverified",
+          "partial_known": null,
+          "body_surface": "outer side of the segment (owner: all sensors faced outward)"
+        },
+        "left_ankle_to_foot": {
+          "sensor_to_segment_quaternion_wxyz": null,
+          "quality": "approximate_partial",
+          "partial_known": {
+            "owner": "z axis points to the ground, x axis points toward the leg",
+            "stance_flat_up_direction_in_sensor_frame_median": [
+              -0.35,
+              0.54,
+              -0.68
+            ],
+            "note": "measured tilt differs from the idealised description; estimate per subject from flat-foot stance gravity"
+          },
+          "body_surface": null
+        }
+      },
+      "incomplete_strategy": {
+        "shoulder_and_hip": "neutral_gravity_minimum_rotation_zero_heading",
+        "foot": "neutral_gravity_plus_x_toward_leg"
+      },
+      "source_spec_schema_version": 3,
+      "source_spec_status": "draft_v0.4_sensor_mapping_corrected"
+    }
+  }
+}

@@ -7,9 +7,9 @@
 ## System Map
 ```mermaid
 flowchart LR
-    D["dataset/sets/*.h5 (Raw)"] --> WL["wearlab (data, imu, biomech, signals, external.rss, visualize)"]
-    WL --> RUN["scripts/run_rss.py (Lift-by-Lift RSS Pipeline)"]
-    RUN --> RSS["dataset/rss/<set_id>_L<n>/ (7-file Clean Bundles + plot.html)"]
+    D["dataset/sets/*.h5 (Raw)"] --> WL["wearlab (data, rss, imu, biomech, signals, visualize)"]
+    WL --> RUN["scripts/run_rss_local.py (Local Batch RSS — No SSA)"]
+    RUN --> RSS["dataset/rss/<set_id>_lift_<nn>/ + index.csv + viewer.html"]
     WL --> E["EDA & Prototyping (sandbox/)"]
     L["Literature Review (literature/)"] -.-> E
     E --> Docs["Living Docs (docs/design & docs/implementation)"]
