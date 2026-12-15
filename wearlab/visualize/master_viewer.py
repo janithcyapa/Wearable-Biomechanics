@@ -69,6 +69,7 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
       <label>Select:</label>
       <select id="pairSelect" style="min-width:250px;"></select>
       <label><input type="checkbox" id="showRaw" /> Raw Accel &amp; Gyro (6 plots)</label>
+      <label><input type="checkbox" id="hideRest" /> Hide Start/End Rest</label>
       <label><input type="checkbox" id="showSD" checked /> ±1 SD</label>
       <label><input type="checkbox" id="syncY" checked /> Sync L/R Y</label>
     </div>
@@ -253,13 +254,35 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
       const folder = liftSel.value;
       if (!folder) return;
       const data = await loadLift(folder);
-      const T = colNums(data.jr, "time_seconds");
-      const markers = data.pm.map(r => ({{ marker: r.marker_name, t_s: Number(r.local_time_s), sd_s: Number(r.sd_ms || 0) / 1000 }}));
+      const Tfull = colNums(data.jr, "time_seconds");
+      const allMarkers = data.pm.map(r => ({{ marker: r.marker_name, t_s: Number(r.local_time_s), sd_s: Number(r.sd_ms || 0) / 1000 }}));
+
+      const hideRest = document.getElementById("hideRest").checked;
+      let i0 = 0, i1 = Tfull.length;
+      if (hideRest && allMarkers.length) {{
+        const mStart = allMarkers.find(m => m.marker === "setup") || allMarkers.find(m => m.marker === "first_pull");
+        const mEnd = allMarkers.find(m => m.marker === "post_rest") || allMarkers.find(m => m.marker === "descend");
+        const t0 = mStart ? Math.max(0, mStart.t_s - 0.15) : Tfull[0];
+        const t1 = mEnd ? Math.min(Tfull[Tfull.length - 1], mEnd.t_s + 0.15) : Tfull[Tfull.length - 1];
+        const sIdx = Tfull.findIndex(v => v >= t0);
+        const eIdx = Tfull.findIndex(v => v > t1);
+        i0 = sIdx >= 0 ? sIdx : 0;
+        i1 = eIdx > i0 ? eIdx : Tfull.length;
+      }}
+      const T = Tfull.slice(i0, i1);
+      const tMin = T[0], tMax = T[T.length - 1];
+      const markers = allMarkers.filter(m => m.t_s >= tMin - 0.01 && m.t_s <= tMax + 0.01);
+
+      const sliceSide = (side) => {{
+        if (!side) return null;
+        const sl = (arr) => arr ? arr.map(tr => ({{ ...tr, y: tr.y ? tr.y.slice(i0, i1) : null }})) : null;
+        return {{ ...side, traces: sl(side.traces), acc: sl(side.acc), gyr: sl(side.gyr) }};
+      }};
 
       const isJoint = kindSel.value === "joint";
       const spec = (isJoint ? JOINT_PAIRS : SEGMENT_PAIRS).find(x => x[0] === pairSel.value);
-      const left = buildSide(data, isJoint, spec[2]);
-      const right = buildSide(data, isJoint, spec[3]);
+      const left = sliceSide(buildSide(data, isJoint, spec[2]));
+      const right = sliceSide(buildSide(data, isJoint, spec[3]));
 
       const showRaw = document.getElementById("showRaw").checked;
       const showSD = document.getElementById("showSD").checked;
@@ -327,6 +350,7 @@ def build_master_viewer(rss_root: str | Path = "dataset/rss") -> Path:
     kindSel.addEventListener("change", () => {{ populatePairs(); loadAndRender(); }});
     pairSel.addEventListener("change", loadAndRender);
     document.getElementById("showRaw").addEventListener("change", loadAndRender);
+    document.getElementById("hideRest").addEventListener("change", loadAndRender);
     document.getElementById("showSD").addEventListener("change", loadAndRender);
     document.getElementById("syncY").addEventListener("change", loadAndRender);
 
