@@ -1,0 +1,215 @@
+{
+  "main": {
+    "id": "8cd0f2b393158176",
+    "type": "split",
+    "children": [
+      {
+        "id": "a6c2becbd9b4618e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "2c8b539f18a20976",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/home/jazz/Projects/HiveLink/README.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "README"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "f01ddcafd3596426",
+    "type": "split",
+    "children": [
+      {
+        "id": "26e739a0bc5a8d7a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "711c56990aada795",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "1ea2235a202abe33",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "c50e9ec9a0ddbc1d",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "746be6e17d77952f",
+    "type": "split",
+    "children": [
+      {
+        "id": "22113fdded014b44",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "039202b5357fb750",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "sandbox/RULES.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "7039ceee7b8bd98c",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "sandbox/RULES.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "f947d8dbf2671198",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "336e2cf6ed7bd05d",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "d304ce1af471b044",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "sandbox/RULES.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "711c56990aada795",
+  "lastOpenFiles": [
+    "dataset/rss/view.sh",
+    "dataset/rss/set_0044_lift_01/segment_quaternions.csv",
+    "dataset/rss/set_0044_lift_01/segment_modes.csv",
+    "dataset/rss/set_0044_lift_01/segment_axes.csv",
+    "dataset/rss/set_0044_lift_01/raw_imu.csv",
+    "dataset/rss/set_0044_lift_01/phase_markers.csv",
+    "dataset/rss/set_0044_lift_01/metadata.json",
+    "dataset/rss/set_0044_lift_01/joint_rotations.csv",
+    "dataset/rss/set_0044_lift_01",
+    "dataset/rss/set_0053_lift_02/segment_quaternions.csv",
+    "dataset/rss/set_0053_lift_02/segment_modes.csv",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/transfer_entropy/te_raw.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/transfer_entropy/te_corrected.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/transfer_entropy/te_bias_floor.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/poincare/maps/right_wrist_to_hand_reconstructed_angle.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/poincare/maps/right_wrist_to_hand_mode_3.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/poincare/maps/right_wrist_to_hand_mode_2.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/poincare/maps/right_wrist_to_hand_mode_1.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/poincare/maps/right_wrist_magnitude_deg.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/poincare/maps/right_wrist_flexion_extension_deg.png",
+    "sandbox/exports/Biomech_set_0016_L1_first_pull_to_clean_0d4cba9a_export/poincare/maps/right_wrist_axial_rotation_deg.png"
+  ]
+}
