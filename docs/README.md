@@ -7,11 +7,12 @@
 ## System Map
 ```mermaid
 flowchart LR
-    D["dataset/sets/*.h5 (Raw)"] --> WL["wearlab (data, rss, imu, biomech, signals, visualize)"]
-    WL --> RUN["scripts/run_rss_local.py (Local Batch RSS — No SSA)"]
-    RUN --> RSS["dataset/rss/<set_id>_lift_<nn>/ + index.csv + viewer.html"]
+    D["dataset/sets/*.h5 (Raw)"] --> WL["wearlab (data, rss, biomech, visualize)"]
+    WL --> RUN["scripts/run_rss_local.py (Local Batch RSS)"]
+    RUN --> RSS["dataset/rss/ (246 lifts + viewer.html)"]
+    RSS --> PL["scripts/build_pljke_dataset.py (PL-JKE)"]
+    PL --> CUR["dataset/pljke/ (189 Lead/Trail CSVs + comparison_dashboard.html)"]
     WL --> E["EDA & Prototyping (sandbox/)"]
-    L["Literature Review (literature/)"] -.-> E
     E --> Docs["Living Docs (docs/design & docs/implementation)"]
 ```
 
